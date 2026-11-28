@@ -17,8 +17,10 @@ button{font-family:inherit;cursor:pointer}
 .coin{width:76px;height:76px;border-radius:50%;border:4px solid #4a88d8;background:#c68d78;color:#fff;font-size:36px;position:relative;padding:0}
 .coin.cal{background:#fff;color:#333;font-weight:900;font-size:30px}
 .coin small{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);background:#26304a;color:#fff;border-radius:8px;padding:2px 8px;font-size:12px;white-space:nowrap}
+.coin img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 .logo{text-align:center;font-size:30px;line-height:.95;font-weight:900;color:#fff;-webkit-text-stroke:2px #1f4fa8;paint-order:stroke fill;text-shadow:0 3px 0 #1f4fa8}
 .logo span{display:block;margin-top:4px;background:#78d86a;color:#fff;font-size:15px;border-radius:12px;padding:2px 12px;-webkit-text-stroke:0;text-shadow:0 1px 0 #2a7a24}
+.logo img{width:84px;height:84px;object-fit:cover;border-radius:50%;border:3px solid #fff;display:block;margin:0 auto 6px}
 .hexw{position:relative;width:min(94vw,400px);margin-top:18px}
 #hex{width:100%;display:block;margin-top:26px}
 .sec{position:absolute;left:50%;top:0;transform:translateX(-50%);background:linear-gradient(#ffb03a,#f98a1c);border:4px solid #fdc22d;border-radius:22px 22px 8px 8px;padding:0 36px;font-size:28px;font-weight:900;color:#fff;-webkit-text-stroke:1px #5a2a00;text-shadow:0 2px 0 #5a2a00;z-index:2;white-space:nowrap}
@@ -103,8 +105,8 @@ h1{flex:1;text-align:center;font-size:24px;margin:0}
 <div id="app">
 <section class="scr on" id="home">
  <div class="row"><button class="av" id="bav"></button><div class="fl">🔥 <span id="sk">1</span></div><i style="flex:1"></i><button class="gear" id="gear">⚙️</button></div>
- <div class="mid"><button class="coin" id="blocksbtn">🧱<small>Blocks</small></button><div class="logo">Puzzle<br>Meadow<span>Parrot Jigsaw</span></div><button class="coin cal" id="dailybtn"><span id="dday">27</span><small>Daily</small></button></div>
- <div style="width:100%;display:flex;justify-content:center;margin-top:12px"><button class="coin chs" id="chessbtn">♞<small>Chess</small></button></div>
+ <div class="mid"><button class="coin" id="blocksbtn"><img src="icons/blocks.png" alt="Blocks"><small>Blocks</small></button><div class="logo"><img src="icons/puzzle.png" alt="Puzzle">Puzzle<br>Meadow<span>Parrot Jigsaw</span></div><button class="coin cal" id="dailybtn"><span id="dday">27</span><small>Daily</small></button></div>
+ <div style="width:100%;display:flex;justify-content:center;margin-top:12px"><button class="coin chs" id="chessbtn"><img src="icons/chess.png" alt="Chess"><small>Chess</small></button></div>
  <div class="hexw"><div class="sec" id="sec">Section 1</div><svg id="hex" viewBox="-105 -105 210 210"></svg><div class="cnt" id="cnt">0/25</div></div>
  <button class="go" id="play">Level 1</button>
 </section>
