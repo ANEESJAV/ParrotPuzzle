@@ -100,7 +100,7 @@ public class MainActivity extends Activity {
         public void showInterstitial() { runOnUiThread(MainActivity.this::showInterstitialAd); }
 
         @JavascriptInterface
-        public void showRewarded() { runOnUiThread(MainActivity.this::showRewardedAd); }
+        public void showRewardedAd() { runOnUiThread(MainActivity.this::showRewardedAd); }
     }
 
     private void callJsReward(boolean ok, String reason) {
