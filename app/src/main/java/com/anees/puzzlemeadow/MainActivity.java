@@ -10,6 +10,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.LinearLayout;
+import android.widget.Toast;
 
 import com.google.android.gms.ads.AdError;
 import com.google.android.gms.ads.AdRequest;
@@ -35,6 +36,24 @@ public class MainActivity extends Activity {
     private InterstitialAd interstitialAd;
     private RewardedAd rewardedAd;
     private boolean rewardEarned = false;
+    private long lastBackPress = 0;
+
+    // ---------- Back button: WebView history first, then page handler, then double-back to exit ----------
+    @Override
+    public void onBackPressed() {
+        if (webView != null && webView.canGoBack()) { webView.goBack(); return; }
+        if (webView == null) { super.onBackPressed(); return; }
+        webView.evaluateJavascript("window.onAndroidBack&&window.onAndroidBack()", value -> runOnUiThread(() -> {
+            if ("true".equals(value)) return; // page handled it (closed a popup / went home)
+            long now = System.currentTimeMillis();
+            if (now - lastBackPress < 2000) {
+                finish();
+            } else {
+                lastBackPress = now;
+                Toast.makeText(MainActivity.this, "Dobara back dabao — game band ho jayega", Toast.LENGTH_SHORT).show();
+            }
+        }));
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

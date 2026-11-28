@@ -89,26 +89,8 @@ h1{flex:1;text-align:center;font-size:24px;margin:0}
 .cf{position:fixed;top:-16px;z-index:60;pointer-events:none;animation-name:cfall;animation-timing-function:linear;animation-fill-mode:forwards}
 @keyframes cfall{to{transform:translateY(108vh) rotate(720deg)}}
 #dboard{display:grid;gap:0;width:min(92vw,420px,62vh);aspect-ratio:1;margin-top:10px;background:#0001;border-radius:12px;overflow:hidden;position:relative;touch-action:none}
-#sol{touch-action:none}
 .t.sel{outline:4px solid #ffc933;outline-offset:-4px}
 #hex .hx{cursor:pointer}
-.sbar{width:100%;display:flex;justify-content:space-between;font-weight:900;color:#fff;margin-top:6px}
-#soltop{display:flex;gap:6px;margin-top:10px;width:100%}
-#soltab{display:flex;gap:4px;margin-top:14px;width:100%}
-.spile{flex:1;min-height:64px}
-.sgap{flex:1}
-.scol{flex:1;min-height:64px;display:flex;flex-direction:column}
-.slot{width:100%;height:64px;border:2px dashed #ffffff88;border-radius:8px;color:#ffffff88;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900}
-.scard{width:100%;height:64px;border-radius:8px;background:#fff;border:1px solid #b9b2c9;box-shadow:0 2px 3px rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;color:#222;position:relative;flex:none}
-.scard.red{color:#d21f3c}
-.scard b{font-size:17px;line-height:1}
-.scard i{font-style:normal;font-size:22px;line-height:1}
-.scard.back{background:linear-gradient(135deg,#3b6fd4,#7a4fd0);border-color:#fff}
-.scard.sel{outline:3px solid #ffc933;outline-offset:1px;transform:translateY(-4px)}
-.srow{display:flex;gap:6px;width:100%;margin-top:10px}
-.srow button{flex:1;border:0;border-radius:12px;padding:8px 0;font-weight:900;font-size:15px;background:#ffffff88;color:#2d2a3e}
-.srow button.on{background:#fff;color:#1f4fa8;box-shadow:0 2px 0 rgba(0,0,0,.15)}
-.scard,.scol,.spile,.slot{touch-action:none}
 .coin.chs{background:#26304a}
 .chsq{position:relative;display:flex;align-items:center;justify-content:center;font-size:min(9vw,38px);line-height:1}
 .chsq.l{background:#f0d9b5}.chsq.d{background:#b58863}
@@ -121,7 +103,7 @@ h1{flex:1;text-align:center;font-size:24px;margin:0}
 <div id="app">
 <section class="scr on" id="home">
  <div class="row"><button class="av" id="bav"></button><div class="fl">🔥 <span id="sk">1</span></div><i style="flex:1"></i><button class="gear" id="gear">⚙️</button></div>
- <div class="mid"><button class="coin" id="solbtn">♠<small>Solitaire</small></button><div class="logo">Puzzle<br>Meadow<span>Parrot Jigsaw</span></div><button class="coin cal" id="dailybtn"><span id="dday">27</span><small>Daily</small></button></div>
+ <div class="mid"><button class="coin" id="blocksbtn">🧱<small>Blocks</small></button><div class="logo">Puzzle<br>Meadow<span>Parrot Jigsaw</span></div><button class="coin cal" id="dailybtn"><span id="dday">27</span><small>Daily</small></button></div>
  <div style="width:100%;display:flex;justify-content:center;margin-top:12px"><button class="coin chs" id="chessbtn">♞<small>Chess</small></button></div>
  <div class="hexw"><div class="sec" id="sec">Section 1</div><svg id="hex" viewBox="-105 -105 210 210"></svg><div class="cnt" id="cnt">0/25</div></div>
  <button class="go" id="play">Level 1</button>
@@ -137,14 +119,7 @@ h1{flex:1;text-align:center;font-size:24px;margin:0}
  <div id="dboard"></div>
  <div style="color:#fff;font-weight:800;margin-top:10px" id="ddate"></div>
 </section>
-<section class="scr" id="sol">
- <div class="row"><button class="rb" id="solback">←</button><h1>Solitaire</h1><button class="rb" id="solnew">↻</button></div>
- <div class="srow" id="soltypes"><button data-t="k" class="on">Klondike</button><button data-t="s">Spider</button><button data-t="f">Freecell</button></div>
- <div class="sbar"><span>⏱ <b id="solt">00:00</b></span><span>Moves <b id="solm">0</b></span></div>
- <div id="soltop"></div>
- <div id="soltab"></div>
- <div style="color:#fff;font-weight:700;margin-top:12px;font-size:13px;text-align:center">Tap or drag a card to move it.<br>Double-tap a card to send it to its foundation.</div>
-</section>
+
 </div>
 
 <div class="pop" id="pprof"><div class="card"><div class="rib">Profile</div><button class="x">✕</button>
@@ -165,6 +140,9 @@ h1{flex:1;text-align:center;font-size:24px;margin:0}
  <div class="st3"><div class="st"><span>Time</span><b id="wt">00:00</b></div><div class="st"><span>Moves</span><b id="wm">0</b></div><div class="st" id="wcb"><span>Combo</span><b id="wc">0</b><i class="gr" id="wg">C</i></div></div>
  <p id="wline" style="font-size:19px;font-weight:800;margin:4px 0 2px"></p>
  <button class="gbtn" id="wnext">Next</button></div></div>
+<div class="pop" id="pday"><div class="card"><div class="rib">Daily</div><button class="x">✕</button>
+ <p style="font-size:19px;font-weight:800;margin:4px 0 2px">Aaj ka game chuno — sirf ek!</p>
+ <div class="lst"><button id="dp1"><i>🧩</i>Daily Puzzle</button><button id="dp2"><i>♞</i>Chess</button><button id="dp3"><i>🧱</i>Block Blast</button></div></div></div>
 <div id="adov"><div>Ad chal raha hai…</div><div id="adn">3</div></div>
 <div id="toast"></div>
 
@@ -257,6 +235,7 @@ var rwCb=null,askCb=null;
 function reward(cb){rwCb=cb;if(window.Android&&Android.showRewardedAd)Android.showRewardedAd();else fakeAd()}
 window.onRewardEarned=function(){var f=rwCb;rwCb=null;if(f)f()};
 window.onRewardFailed=function(){rwCb=null;toast('Ad available nahi hai, baad mein try karo')};
+window.onRewardResult=function(ok,reason){if(ok){window.onRewardEarned()}else{window.onRewardFailed()}};
 function fakeAd(){var n=3;$('adn').textContent=n;$('adov').classList.add('on');var t=setInterval(function(){n--;$('adn').textContent=n;if(n<=0){clearInterval(t);$('adov').classList.remove('on');window.onRewardEarned()}},1000)}
 function ask(msg,cb){$('amsg').textContent=msg;askCb=cb;openP('pask')}
 $('ayes').onclick=function(){$('pask').classList.remove('on');reward(askCb)};
@@ -314,13 +293,14 @@ $('tsnd').onclick=function(){S.snd=!S.snd;save();tgl();beep(520,.1)};
 $('tvib').onclick=function(){S.vib=!S.vib;save();tgl();vib()};
 document.querySelectorAll('[data-u]').forEach(function(b){b.onclick=function(){var u=URLS[b.dataset.u];if(!u||u=='#')toast('Link abhi set nahi hai');else if(window.Android&&Android.openUrl)Android.openUrl(u);else window.open(u,'_blank')}});
 $('sk').parentNode.onclick=function(){var d=['S','M','T','W','T','F','S'],t=new Date().getDay();$('wk').innerHTML=d.map(function(x,i){return '<span class="'+(i==t?'t':'')+'">'+x+'</span>'}).join('');$('cs').textContent=S.streak;$('ls').textContent=S.longest;openP('pstreak')};
-$('solbtn').onclick=function(){solOpen()};
-$('dailybtn').onclick=function(){if(S.daily===todayStr()){toast('Daily already done — come back tomorrow!');return}startDaily()};
+$('blocksbtn').onclick=function(){location.href='blockblast.html'};
+$('dailybtn').onclick=function(){if(S.daily===todayStr()){toast('Daily already done — come back tomorrow!');return}openP('pday')};
+$('dp1').onclick=function(){$('pday').classList.remove('on');S.daily=todayStr();save();startDaily()};
+$('dp2').onclick=function(){$('pday').classList.remove('on');S.daily=todayStr();S.bonusHints=3;save();location.href='chess3d.html'};
+$('dp3').onclick=function(){$('pday').classList.remove('on');S.daily=todayStr();S.bonusHints=3;save();location.href='blockblast.html'};
 $('dback').onclick=function(){home()};
-$('solback').onclick=function(){home()};
-$('solnew').onclick=function(){solNew();toast('New game!')};
-document.querySelectorAll('#soltypes button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#soltypes button').forEach(function(x){x.classList.toggle('on',x==b)});solNew(b.dataset.t);toast(b.textContent+'!')}});
-window.handleBack=function(){var p=document.querySelector('.pop.on');if(p){p.classList.remove('on');return true}if($('game').classList.contains('on')){over=true;hidePeek();home();return true}if($('daily').classList.contains('on')||$('sol').classList.contains('on')){home();return true}return false};
+window.handleBack=function(){var p=document.querySelector('.pop.on');if(p){p.classList.remove('on');return true}if($('game').classList.contains('on')){over=true;hidePeek();home();return true}if($('daily').classList.contains('on')){home();return true}return false};
+window.onAndroidBack=function(){var ps=document.querySelectorAll('.pop.on');if(ps.length){ps[ps.length-1].classList.remove('on');return true}if($('game').classList.contains('on')){over=true;hidePeek();home();return true}if($('daily').classList.contains('on')){home();return true}return false};
 
 /* ===== DAILY (luxury car puzzle) ===== */
 var D={n:4,img:null,order:[],sel:-1,over:false,hints:3};
@@ -361,176 +341,9 @@ $('dhint').onclick=function(){if(D.over)return;
  var p=-1;for(var i=0;i<D.order.length;i++)if(D.order[i]!=i){p=i;break}if(p<0)return;
  D.hints--;setb('dhc',D.hints);var j=D.order.indexOf(p),t=D.order[p];D.order[p]=D.order[j];D.order[j]=t;statSwap(true);ddraw()};
 function dWin(){beep(880,.3);vib();speak('Daily Complete!');confetti();
- S.daily=todayStr();S.bonusHints=(S.bonusHints||0)+3;save();
+ S.daily=todayStr();S.bonusHints=3;save();
  showWin({rib:'Daily Complete!',img:D.img,time:statTime(),moves:ST.moves,combo:ST.best,line:ST.best>=8?'Combo Burst! Your combo outperformed '+Math.min(96,50+ST.best*4)+'% of players!':'Nice! Daily done!',next:'Continue',onNext:function(){toast('Daily done! +3 hints for your next level!');home()}})}
 
-/* ===== SOLITAIRE (Klondike / Spider / Freecell, tap + drag) ===== */
-var SOL=null,solGhost=null,solDragFrom=null,solDragged=false;
-var SUITS=['♠','♥','♦','♣'];
-function cRed(cd){return cd.s==1||cd.s==2}
-function cName(cd){return cd.r==1?'A':cd.r==11?'J':cd.r==12?'Q':cd.r==13?'K':cd.r}
-function mkDeck(copies,suits){var d=[];for(var k=0;k<copies;k++)for(var si=0;si<suits.length;si++)for(var r=1;r<=13;r++)d.push({s:suits[si],r:r,up:false});return d}
-function shuffle(d){for(var i=d.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=d[i];d[i]=d[j];d[j]=t}return d}
-function solNew(type){
- type=type||(SOL?SOL.type:'k');
- var deck,tab=[],i,c;
- if(type=='s'){
-  deck=shuffle(mkDeck(8,[0]));
-  for(c=0;c<10;c++){var n=c<4?6:5;tab[c]=[];for(i=0;i<n;i++){var cd=deck.pop();cd.up=(i==n-1);tab[c].push(cd)}}
-  SOL={type:'s',tab:tab,stock:deck,waste:[],found:[],free:[],removed:0,sel:null,lastTap:0,moves:0,t0:Date.now(),over:false};
- }else if(type=='f'){
-  deck=shuffle(mkDeck(1,[0,1,2,3]));
-  for(c=0;c<8;c++){var n2=c<4?7:6;tab[c]=[];for(i=0;i<n2;i++){var cd=deck.pop();cd.up=true;tab[c].push(cd)}}
-  SOL={type:'f',tab:tab,stock:[],waste:[],found:[[],[],[],[]],free:[null,null,null,null],removed:0,sel:null,lastTap:0,moves:0,t0:Date.now(),over:false};
- }else{
-  deck=shuffle(mkDeck(1,[0,1,2,3]));
-  for(c=0;c<7;c++){tab[c]=[];for(i=0;i<=c;i++){var cd=deck.pop();cd.up=(i==c);tab[c].push(cd)}}
-  SOL={type:'k',tab:tab,stock:deck,waste:[],found:[[],[],[],[]],free:[],removed:0,sel:null,lastTap:0,moves:0,t0:Date.now(),over:false};
- }
- solRender();
-}
-function solOpen(){if(!SOL)solNew();solRender();show('sol')}
-function canTab(cd,col){var t=SOL.tab[col];if(!t.length)return SOL.type=='k'?cd.r==13:true;var top=t[t.length-1];if(!top.up)return false;if(top.r!=cd.r+1)return false;if(SOL.type=='s')return true;return cRed(top)!=cRed(cd)}
-function canFound(cd){var f=SOL.found[cd.s];return f.length?f[f.length-1].r==cd.r-1:cd.r==1}
-function seqOK(col,i){var t=SOL.tab[col];for(var k=i;k<t.length;k++)if(!t[k].up)return false;for(var k=i+1;k<t.length;k++){if(t[k-1].r!=t[k].r+1)return false;if(SOL.type!='s'&&cRed(t[k-1])==cRed(t[k]))return false}if(SOL.type=='f'){var freeN=SOL.free.filter(function(x){return !x}).length;var emptyN=SOL.tab.filter(function(x){return !x.length}).length;if(t.length-i>(freeN+1)*Math.pow(2,emptyN))return false}return true}
-function solFlip(col){var t=SOL.tab[col];if(t.length&&!t[t.length-1].up)t[t.length-1].up=true}
-function solCard(cd,a,i,c,mt){var sel=SOL.sel&&SOL.sel.a==a&&SOL.sel.c==c&&SOL.sel.i==i;var cls='scard'+(cd.up?'':' back')+(sel?' sel':'')+(cd.up&&cRed(cd)?' red':'');var inner=cd.up?'<b>'+cName(cd)+'</b><i>'+SUITS[cd.s]+'</i>':'';return '<div class="'+cls+'" data-a="'+a+'" data-c="'+c+'" data-i="'+i+'" style="margin-top:'+(mt||0)+'px">'+inner+'</div>'}
-function foundHTML(){var h='';for(var f=0;f<4;f++){var p=SOL.found[f];h+='<div class="spile" data-a="found" data-c="'+f+'">'+(p.length?solCard(p[p.length-1],'found',p.length-1,f,0):'<div class="slot">'+SUITS[f]+'</div>')+'</div>'}return h}
-function solRender(){
- var h='';
- if(SOL.type=='k'){
-  h+='<div class="spile" data-a="stock">'+(SOL.stock.length?'<div class="scard back"></div>':'<div class="slot">↻</div>')+'</div>';
-  h+='<div class="spile" data-a="waste">'+(SOL.waste.length?solCard(SOL.waste[SOL.waste.length-1],'waste',SOL.waste.length-1,-1,0):'<div class="slot"></div>')+'</div>';
-  h+='<div class="sgap"></div>'+foundHTML();
- }else if(SOL.type=='s'){
-  h+='<div class="spile" data-a="stock">'+(SOL.stock.length?'<div class="scard back"><b style="color:#fff">'+Math.ceil(SOL.stock.length/10)+'</b></div>':'<div class="slot">–</div>')+'</div>';
-  h+='<div class="sgap"></div><div class="spile"><div class="slot" style="font-size:14px">🕷 '+SOL.removed+'/8</div></div>';
- }else{
-  for(var fc=0;fc<4;fc++){var cd=SOL.free[fc];h+='<div class="spile" data-a="free" data-c="'+fc+'">'+(cd?solCard(cd,'free',0,fc,0):'<div class="slot"></div>')+'</div>'}
-  h+='<div class="sgap"></div>'+foundHTML();
- }
- $('soltop').innerHTML=h;
- var th='';
- for(var c=0;c<SOL.tab.length;c++){th+='<div class="scol" data-a="tab" data-c="'+c+'">';
-  var col=SOL.tab[c];
-  if(!col.length)th+='<div class="slot">'+(SOL.type=='k'?'K':'')+'</div>';
-  for(var i=0;i<col.length;i++)th+=solCard(col[i],'tab',i,c,i>0?(col[i-1].up?-46:-52):0);
-  th+='</div>'}
- $('soltab').innerHTML=th;
- $('solm').textContent=SOL.moves;
-}
-function solSelect(a,c,i){
- if(a=='tab'){var col=SOL.tab[c];if(i<col.length&&col[i].up&&seqOK(c,i))SOL.sel={a:'tab',c:c,i:i}}
- else if(a=='waste'){if(SOL.waste.length)SOL.sel={a:'waste',c:-1,i:SOL.waste.length-1}}
- else if(a=='found'){var f=SOL.found[c];if(f.length)SOL.sel={a:'found',c:c,i:f.length-1}}
- else if(a=='free'){if(SOL.free[c])SOL.sel={a:'free',c:c,i:0}}
-}
-function solTryMove(s,a,c,i){
- if(s.a=='tab'&&a=='tab'&&s.c==c)return false;
- var cards=null;
- if(s.a=='tab'){if(!seqOK(s.c,s.i))return false;cards=SOL.tab[s.c].slice(s.i)}
- else if(s.a=='waste'){cards=[SOL.waste[SOL.waste.length-1]]}
- else if(s.a=='found'){cards=[SOL.found[s.c][SOL.found[s.c].length-1]]}
- else if(s.a=='free'){cards=[SOL.free[s.c]]}
- if(!cards||!cards.length)return false;
- var ok=false;
- if(a=='tab'){ok=canTab(cards[0],c)}
- else if(a=='found'){ok=cards.length==1&&s.a!='found'&&SOL.type!='s'&&canFound(cards[0])}
- else if(a=='free'){ok=SOL.type=='f'&&cards.length==1&&s.a!='free'&&!SOL.free[c]}
- if(!ok)return false;
- if(s.a=='tab'){SOL.tab[s.c].length=s.i;solFlip(s.c)}
- else if(s.a=='waste'){SOL.waste.pop()}
- else if(s.a=='found'){SOL.found[s.c].pop()}
- else if(s.a=='free'){SOL.free[s.c]=null}
- if(a=='tab'){for(var j=0;j<cards.length;j++)SOL.tab[c].push(cards[j])}
- else if(a=='found'){SOL.found[c].push(cards[0])}
- else if(a=='free'){SOL.free[c]=cards[0]}
- SOL.sel=null;SOL.moves++;beep(440,.06);solRender();solAfterMove();solCheckWin();return true;
-}
-function solAfterMove(){
- if(SOL.type!='s')return;
- for(var c=0;c<SOL.tab.length;c++){
-  var t=SOL.tab[c];if(t.length<13)continue;
-  var n=t.length,ok=true;
-  for(var k=0;k<13;k++){var cd=t[n-13+k];if(!cd.up||cd.s!=0||cd.r!=13-k){ok=false;break}}
-  if(ok){t.length=n-13;SOL.removed++;solFlip(c)}
- }
-}
-function solAutoFound(){
- if(SOL.type=='s')return;
- var s=SOL.sel;if(!s)return;var cd=null;
- if(s.a=='tab'){var col=SOL.tab[s.c];if(s.i!=col.length-1)return;cd=col[col.length-1]}
- else if(s.a=='waste'){cd=SOL.waste[SOL.waste.length-1]}
- else if(s.a=='free'){cd=SOL.free[s.c]}
- else return;
- if(!cd||!canFound(cd)){SOL.sel=null;solRender();return}
- if(s.a=='tab'){SOL.tab[s.c].pop();solFlip(s.c)}else if(s.a=='waste'){SOL.waste.pop()}else{SOL.free[s.c]=null}
- SOL.found[cd.s].push(cd);SOL.sel=null;SOL.moves++;beep(520,.06);solRender();solCheckWin();
-}
-function solDraw(){
- if(SOL.type=='s'){
-  if(!SOL.stock.length){toast('No more deals!');return}
-  if(SOL.tab.some(function(t){return !t.length})){toast('Fill empty columns first!');return}
-  for(var c=0;c<10;c++){var cd=SOL.stock.pop();cd.up=true;SOL.tab[c].push(cd)}
-  SOL.moves++;beep(440,.05);SOL.sel=null;solRender();return;
- }
- if(SOL.stock.length){var cd=SOL.stock.pop();cd.up=true;SOL.waste.push(cd);SOL.moves++;beep(440,.05)}
- else if(SOL.waste.length){while(SOL.waste.length){var w=SOL.waste.pop();w.up=false;SOL.stock.push(w)}}
- else return;
- SOL.sel=null;solRender();
-}
-function solTap(a,c,i){
- if(a=='stock'){solDraw();return}
- var now=Date.now();
- if(SOL.sel&&SOL.sel.a==a&&SOL.sel.c==c&&SOL.sel.i==i&&now-SOL.lastTap<600){SOL.lastTap=0;solAutoFound();return}
- SOL.lastTap=now;
- if(SOL.sel){var s=SOL.sel;if(solTryMove(s,a,c,i))return;SOL.sel=null;solSelect(a,c,i);solRender();return}
- solSelect(a,c,i);solRender();
-}
-var solLastX=0,solLastY=0,solTapTarget=null;
-$('sol').addEventListener('pointerdown',function(e){
- if(!SOL||SOL.over)return;
- var t=e.target.closest('[data-a]');if(!t)return;
- var a=t.dataset.a,c=+(t.dataset.c||-1),i=+(t.dataset.i||0);
- solTapTarget={a:a,c:c,i:i};solDragFrom=null;solDragged=false;
- if(a=='stock')return;
- var cd=e.target.closest('.scard');if(!cd)return;
- if(a=='tab'){var col=SOL.tab[c];if(i>=col.length||!col[i].up||!seqOK(c,i))return}
- else if(a=='waste'){if(!SOL.waste.length)return}
- else if(a=='found'){if(!SOL.found[c]||!SOL.found[c].length)return}
- else if(a=='free'){if(!SOL.free[c])return}
- else return;
- solDragFrom={a:a,c:c,i:i,el:cd};
- solLastX=e.clientX;solLastY=e.clientY;
- try{$('sol').setPointerCapture(e.pointerId)}catch(x){}
- vib();e.preventDefault();
-});
-$('sol').addEventListener('pointermove',function(e){
- if(!solDragFrom)return;
- solLastX=e.clientX;solLastY=e.clientY;
- if(!solGhost){var t=solDragFrom.el;var r=t.getBoundingClientRect();solGhost=t.cloneNode(true);solGhost.className='ghost scard';solGhost.style.width=r.width+'px';solGhost.style.height=r.height+'px';document.body.appendChild(solGhost)}
- solDragged=true;
- solGhost.style.left=(e.clientX-solGhost.offsetWidth/2)+'px';solGhost.style.top=(e.clientY-solGhost.offsetHeight/2)+'px';
-});
-function solDragEnd(e,ok){
- var s=solDragFrom,tap=solTapTarget;solDragFrom=null;solTapTarget=null;
- if(solGhost){solGhost.remove();solGhost=null}
- if(s&&ok&&solDragged){
-  var el=document.elementFromPoint(solLastX,solLastY);
-  var t=el?el.closest('[data-a]'):null;
-  if(t){var a=t.dataset.a,c=+(t.dataset.c||-1),i=+(t.dataset.i||0);
-   if(a!='stock'&&solTryMove(s,a,c,i))return;
-  }
-  SOL.sel=null;solRender();return;
- }
- if(tap&&!solDragged&&ok)solTap(tap.a,tap.c,tap.i);
-}
-$('sol').addEventListener('pointerup',function(e){solDragEnd(e,true)});
-$('sol').addEventListener('pointercancel',function(e){solDragEnd(e,false)});
-function solCheckWin(){if(SOL.over)return;if(SOL.type=='s'){if(SOL.removed>=8){SOL.over=true;setTimeout(solWin,600)}}else if(SOL.found.every(function(f){return f.length==13})){SOL.over=true;setTimeout(solWin,600)}}
-function solWin(){beep(880,.3);vib();speak('Solitaire Complete!');confetti();
- showWin({rib:'Solitaire Complete!',img:null,time:fmtTime(Math.floor((Date.now()-SOL.t0)/1000)),moves:SOL.moves,combo:null,line:SOL.type=='s'?'You cleared all 8 sequences!':'You cleared all 4 suits!',next:'Home',onNext:function(){home()}})}
-setInterval(function(){if(SOL&&$('sol').classList.contains('on')&&!SOL.over)$('solt').textContent=fmtTime(Math.floor((Date.now()-SOL.t0)/1000))},1000);
 $('chessbtn').onclick=function(){location.href='chess3d.html'};
 
 
