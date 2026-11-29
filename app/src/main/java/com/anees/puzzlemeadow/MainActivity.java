@@ -39,6 +39,7 @@ public class MainActivity extends Activity {
     private InterstitialAd interstitialAd;
     private boolean pendingShowInterstitial = false;
     private RewardedAd rewardedAd;
+    private boolean pendingShowRewarded = false;
     private boolean rewardEarned = false;
     private long lastBackPress = 0;
     // Banner retry: the banner used to load exactly once in onCreate, so one failed
@@ -160,17 +161,27 @@ public class MainActivity extends Activity {
     private void loadRewarded() {
         RewardedAd.load(this, REWARDED_ID, new AdRequest.Builder().build(),
                 new RewardedAdLoadCallback() {
-                    @Override public void onAdLoaded(RewardedAd ad) { rewardedAd = ad; }
-                    @Override public void onAdFailedToLoad(LoadAdError e) { rewardedAd = null; }
+                    @Override public void onAdLoaded(RewardedAd ad) {
+                        rewardedAd = ad;
+                        // A show was requested while no ad was ready: show it now that one loaded.
+                        if (pendingShowRewarded) { pendingShowRewarded = false; showRewardedAd(); }
+                    }
+                    @Override public void onAdFailedToLoad(LoadAdError e) {
+                        rewardedAd = null;
+                        // Only a real load failure reports "unavailable" to the game.
+                        if (pendingShowRewarded) { pendingShowRewarded = false; callJsReward(false, "unavailable"); }
+                    }
                 });
     }
 
     private void showRewardedAd() {
         if (rewardedAd == null) {
+            // Do NOT report failure here: the ad may load a second later.
+            pendingShowRewarded = true;
             loadRewarded();
-            callJsReward(false, "unavailable");
             return;
         }
+        pendingShowRewarded = false;
         rewardEarned = false;
         rewardedAd.setFullScreenContentCallback(new FullScreenContentCallback() {
             @Override public void onAdDismissedFullScreenContent() {
