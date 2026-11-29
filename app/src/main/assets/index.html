@@ -191,7 +191,7 @@ function poolSetFull(){if(S.hints>=POOL_HINTS_MAX&&S.peeks>=POOL_PEEKS_MAX)S.ref
    Guarded like reward(): safe when the Bridge / methods are absent. */
 function notifySchedule(){try{if(typeof Android!=='undefined'&&Android.scheduleRefillNotice)Android.scheduleRefillNotice()}catch(e){}}
 function notifyCancel(){try{if(typeof Android!=='undefined'&&Android.cancelRefillNotice)Android.cancelRefillNotice()}catch(e){}}
-function refillWait(){var ms=(S.refillAt||0)+REFILL_MS-Date.now();if(ms<=0)return '';var m=Math.ceil(ms/60000);return ' — or wait '+Math.floor(m/60)+'h '+(m%60)+'m for a free refill'}
+function refillWait(){var ms=(S.refillAt||0)+REFILL_MS-Date.now();if(ms<=0)return '';var s=Math.ceil(ms/1000);return ' — or wait '+Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m '+(s%60)+'s for a free refill'}
 poolInit();
 var AV=['👤','🐸','🐦','🐧','🐑','🐘','🐱','🦊','🐻','🦥','🐥','🐮','🦜'];
 function avbg(i){return 'hsl('+(i*31)+',75%,82%)'}
@@ -230,7 +230,7 @@ function showWin(o){$('wrib').textContent=o.rib;var w=$('wimg');if(o.img){w.styl
  $('wline').textContent=o.line||'';$('wnext').textContent=o.next||'Next';winNext=o.onNext||null;openP('pwin')}
 function show(id){document.querySelectorAll('.scr').forEach(function(s){s.classList.toggle('on',s.id==id)})}
 function openP(id){$(id).classList.add('on')}
-document.querySelectorAll('.x').forEach(function(b){b.onclick=function(){b.closest('.pop').classList.remove('on')}});
+document.querySelectorAll('.x').forEach(function(b){b.onclick=function(){stopAskT();b.closest('.pop').classList.remove('on')}});
 
 /* ===== IMAGES (auto-detect + fallback scene) ===== */
 var PATS=['photos/photo{n}','images/{n}','img/{n}','{n}','images/image{n}','images/img{n}','images/p{n}','images/puzzle{n}','images/level{n}'],EXTS=['.jpg','.jpeg','.png','.webp'],hit=null,U={},busy={};
@@ -294,13 +294,16 @@ window.onRewardEarned=function(){var f=rwCb;rwCb=null;if(f)f()};
 window.onRewardFailed=function(r){rwCb=null;toast(r&&r.indexOf('Ad failed')===0?r:'Ad not available, try again later')};
 window.onRewardResult=function(ok,reason){if(ok){window.onRewardEarned()}else{window.onRewardFailed(reason)}};
 function fakeAd(){var n=3;$('adn').textContent=n;$('adov').classList.add('on');var t=setInterval(function(){n--;$('adn').textContent=n;if(n<=0){clearInterval(t);$('adov').classList.remove('on');window.onRewardEarned()}},1000)}
-function ask(msg,cb){$('amsg').textContent=msg;askCb=cb;openP('pask')}
-$('ayes').onclick=function(){$('pask').classList.remove('on');reward(askCb)};
+var askT=null,askBase='';
+function stopAskT(){if(askT){clearInterval(askT);askT=null}}
+function askTick(){var ms=(S.refillAt||0)+REFILL_MS-Date.now();var a=$('amsg');if(ms<=0){stopAskT();poolRefill();hints=S.hints;peeks=S.peeks;badges();if(a)a.textContent='Your hints and peeks are back! 🎉';return}if(!a||!$('pask').classList.contains('on')){stopAskT();return}a.textContent=askBase+refillWait()}
+function ask(msg,cb){stopAskT();var e=$('amsg');if(e)e.textContent=msg;askCb=cb;openP('pask');if(msg.indexOf('for a free refill')>=0){askBase=msg.replace(/ — or wait .* for a free refill$/,'');askT=setInterval(askTick,1000)}}
+$('ayes').onclick=function(){stopAskT();$('pask').classList.remove('on');reward(askCb)};
 function interstitial(){if(window.Android&&Android.showInterstitial)Android.showInterstitial()}
 
 /* ===== GAME ===== */
 var L,N,img,order,sel,hints,peeks,over,pt;
-function gsize(l){return l<2?2:l<4?3:l<7?4:5}
+function gsize(l){return l<2?2:l<4?3:l<7?4:l<11?5:l<21?6:7}
 function setb(id,v){var e=$(id);e.textContent=v>0?v:'AD';e.className=v>0?'':'ad'}
 function badges(){setb('hc',hints);setb('pk',peeks)}
 function start(lv){L=lv||S.done+1;if(!isOpen(L))return;load(imgN(L),function(u){img=u;N=gsize(L);poolRefill();hints=S.hints;peeks=S.peeks;sel=null;over=false;statReset();
@@ -365,8 +368,8 @@ $('dp1').onclick=function(){if(dplays().p>=5){toast("Today's plays finished — 
 $('dp2').onclick=function(){if(dplays().c>=5){toast("Today's plays finished — come back tomorrow!");return}$('pday').classList.remove('on');dStart('c',function(){location.href='chess3d.html'})};
 $('dp3').onclick=function(){if(dplays().b>=5){toast("Today's plays finished — come back tomorrow!");return}$('pday').classList.remove('on');dStart('b',function(){location.href='blockblast.html'})};
 $('dback').onclick=function(){home()};
-window.handleBack=function(){var p=document.querySelector('.pop.on');if(p){p.classList.remove('on');return true}if($('game').classList.contains('on')){over=true;hidePeek();home();return true}if($('daily').classList.contains('on')){home();return true}return false};
-window.onAndroidBack=function(){var ps=document.querySelectorAll('.pop.on');if(ps.length){ps[ps.length-1].classList.remove('on');return true}if($('game').classList.contains('on')){over=true;hidePeek();home();return true}if($('daily').classList.contains('on')){home();return true}return false};
+window.handleBack=function(){var p=document.querySelector('.pop.on');if(p){stopAskT();p.classList.remove('on');return true}if($('game').classList.contains('on')){over=true;hidePeek();home();return true}if($('daily').classList.contains('on')){home();return true}return false};
+window.onAndroidBack=function(){var ps=document.querySelectorAll('.pop.on');if(ps.length){stopAskT();ps[ps.length-1].classList.remove('on');return true}if($('game').classList.contains('on')){over=true;hidePeek();home();return true}if($('daily').classList.contains('on')){home();return true}return false};
 
 /* ===== DAILY (luxury car puzzle) ===== */
 var D={n:4,img:null,order:[],sel:-1,over:false,hints:3};
