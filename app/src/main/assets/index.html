@@ -327,13 +327,13 @@ function win(){beep(880,.3);vib();speak('Level Complete!');confetti();S.done=Mat
 $('wnext').onclick=function(){var f=winNext;winNext=null;$('pwin').classList.remove('on');if(f)f()};
 $('whome').onclick=function(){winNext=null;$('pwin').classList.remove('on');viewSec=secOf(S.done+1);home()};
 $('hint').onclick=function(){if(over)return;
- if(hints<1)return ask('No hints left! Watch an ad to get 3 more hints 💡'+refillWait(),function(){hints=Math.min(POOL_HINTS_MAX,hints+3);S.hints=hints;poolSetFull();if(hints>=POOL_HINTS_MAX)notifyCancel();save();badges();toast('+3 Hints!')});
+ if(hints<1)return ask('No hints left! Watch an ad to get 3 more hints 💡'+refillWait(),function(){hints=Math.min(POOL_HINTS_MAX,hints+3);S.hints=hints;poolSetFull();if(hints>=POOL_HINTS_MAX&&S.peeks>=POOL_PEEKS_MAX)notifyCancel();save();badges();toast('+3 Hints!')});
  var p=-1;for(var i=0;i<order.length;i++)if(order[i]!=i){p=i;break}if(p<0)return;
  poolClockStart();hints--;S.hints=hints;save();badges();var bl=$('bulb');bl.classList.remove('go');void bl.offsetWidth;bl.classList.add('go');
  setTimeout(function(){var j=order.indexOf(p),t=order[p];order[p]=order[j];order[j]=t;statSwap(true);sel=null;draw()},500)};
 function hidePeek(){clearTimeout(pt);$('pv').classList.remove('on')}
 $('peek').onclick=function(){if(over)return;
- if(peeks<1)return ask('No peeks left! Watch an ad to see the full picture 2 more times 👁'+refillWait(),function(){peeks=Math.min(POOL_PEEKS_MAX,peeks+2);S.peeks=peeks;poolSetFull();if(peeks>=POOL_PEEKS_MAX)notifyCancel();save();badges();toast('+2 Peeks!')});
+ if(peeks<1)return ask('No peeks left! Watch an ad to see the full picture 2 more times 👁'+refillWait(),function(){peeks=Math.min(POOL_PEEKS_MAX,peeks+2);S.peeks=peeks;poolSetFull();if(peeks>=POOL_PEEKS_MAX&&S.hints>=POOL_HINTS_MAX)notifyCancel();save();badges();toast('+2 Peeks!')});
  poolClockStart();peeks--;S.peeks=peeks;save();badges();var p=$('pv');p.style.backgroundImage='url("'+img+'")';p.classList.add('on');clearTimeout(pt);pt=setTimeout(hidePeek,3500)};
 $('pv').onclick=hidePeek;
 $('back').onclick=function(){over=true;hidePeek();home()};
@@ -358,7 +358,7 @@ function dLeft(k){return 5-dplays()[k]}
 function dChooserUI(){var dp=dplays();$('dp1').innerHTML='<i>🧩</i>Daily Puzzle — '+dLeft('p')+' left';$('dp2').innerHTML='<i>♞</i>Chess — '+dLeft('c')+' left';$('dp3').innerHTML='<i>🧱</i>Block Blast — '+dLeft('b')+' left'}
 function dStart(k,go){var dp=dplays();
  if(dp[k]>=5){toast("Today's plays finished — come back tomorrow!");return}
- var run=function(){if(S.daily!==todayStr()){poolRefill();S.hints=Math.min(POOL_HINTS_MAX,S.hints+3);poolSetFull();if(S.hints>=POOL_HINTS_MAX)notifyCancel()}S.daily=todayStr();dp[k]++;save();go()};
+ var run=function(){if(S.daily!==todayStr()){poolRefill();S.hints=Math.min(POOL_HINTS_MAX,S.hints+3);poolSetFull();if(S.hints>=POOL_HINTS_MAX&&S.peeks>=POOL_PEEKS_MAX)notifyCancel()}S.daily=todayStr();dp[k]++;save();go()};
  if(dp[k]===0)run();else reward(run)}
 $('dailybtn').onclick=function(){dChooserUI();openP('pday')};
 $('dp1').onclick=function(){if(dplays().p>=5){toast("Today's plays finished — come back tomorrow!");return}$('pday').classList.remove('on');dStart('p',function(){startDaily()})};
