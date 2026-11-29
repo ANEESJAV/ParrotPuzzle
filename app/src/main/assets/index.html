@@ -105,13 +105,24 @@ h1{flex:1;text-align:center;font-size:24px;margin:0}
 .chsq.sel{outline:4px solid #ffc933;outline-offset:-4px}
 .chsq .dot{position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(20,80,20,.45);pointer-events:none}
 .chsq.cap .dot{width:86%;height:86%;background:none;border:4px solid rgba(200,30,30,.55)}
+/* v1.7 splash */
+#splash{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#1e6fd9,#0b3d91 60%,#072a66);color:#fff;text-align:center;transition:opacity .45s}
+#splash.off{opacity:0;pointer-events:none}
+.sp-in{width:82%;max-width:340px}
+.sp-logo{width:110px;height:110px;border-radius:24px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.sp-title{font-size:30px;font-weight:800;margin-top:12px}
+.sp-sub{font-size:15px;opacity:.85;margin-top:2px}
+.sp-bar{height:10px;background:rgba(255,255,255,.25);border-radius:99px;margin:26px 0 14px;overflow:hidden}
+#spfill{height:100%;width:0;background:#34d399;border-radius:99px;transition:width 1.2s linear}
+.sp-q{font-size:14px;line-height:1.5;font-style:italic;min-height:44px}
 </style></head><body>
+<div id="splash"><div class="sp-in"><img class="sp-logo" src="icons/puzzle.png" alt="Puzzle Meadow"><div class="sp-title">Puzzle Meadow</div><div class="sp-sub">Parrot Jigsaw</div><div class="sp-bar"><div id="spfill"></div></div><div class="sp-q" id="spq"></div></div></div>
 <div id="app">
 <section class="scr on" id="home">
  <div class="row"><button class="av" id="bav"></button><div class="fl">🔥 <span id="sk">1</span></div><i style="flex:1"></i><button class="gear" id="gear">⚙️</button></div>
  <div class="mid"><button class="coin" id="blocksbtn"><img src="icons/blocks.png" alt="Blocks"><small>Blocks</small></button><div class="logo" id="logo"><img src="icons/puzzle.png" alt="Puzzle">Puzzle<br>Meadow<span>Parrot Jigsaw</span></div><button class="coin cal" id="dailybtn"><span id="dday">27</span><small>Daily</small></button></div>
  <div style="width:100%;display:flex;justify-content:center;margin-top:12px"><button class="coin chs" id="chessbtn"><img src="icons/chess.png" alt="Chess"><small>Chess</small></button></div>
- <div class="hexw" id="hexw"><div class="sec" id="sec">Section 1 / 5</div><button class="secbtn" id="secPrev" style="left:-4px">◀</button><button class="secbtn" id="secNext" style="right:-4px">▶</button><svg id="hex" viewBox="-105 -105 210 210"></svg><div class="cnt" id="cnt">0/25</div></div>
+ <div class="hexw" id="hexw"><div class="sec" id="sec">Section 1 / 2</div><button class="secbtn" id="secPrev" style="left:-4px">◀</button><button class="secbtn" id="secNext" style="right:-4px">▶</button><svg id="hex" viewBox="-105 -105 210 210"></svg><div class="cnt" id="cnt">0/25</div></div>
  <button class="go" id="play">Level 1</button>
 </section>
 <section class="scr" id="game">
@@ -164,6 +175,8 @@ try{var sv=JSON.parse(localStorage.getItem('pm')||'null');if(sv)for(var k0 in sv
 function rid(){var c='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',s='';for(var i=0;i<6;i++)s+=c.charAt(Math.floor(Math.random()*c.length));return s}
 if(!S.name)S.name='Player_'+rid();
 function save(){try{localStorage.setItem('pm',JSON.stringify(S))}catch(e){}}
+/* v1.7: one-time full reset — whole game starts again from zero (marker so it runs once only). S.last is cleared too, or the load-time streak check would bump streak back up. */
+if(!S.reset17){S.done=0;S.streak=1;S.longest=1;S.last=null;S.daily=null;S.dplays=null;S.bonusHints=0;S.reset17=1;save()}
 var AV=['👤','🐸','🐦','🐧','🐑','🐘','🐱','🦊','🐻','🦥','🐥','🐮','🦜'];
 function avbg(i){return 'hsl('+(i*31)+',75%,82%)'}
 function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display='none'},1400)}
@@ -219,7 +232,7 @@ function load(n,cb){if(U[n])return cb(U[n]);if(busy[n]){busy[n].push(cb);return}
 function imgN(level){var n=((level-1)%TOTAL_IMAGES)+1;return n<10?'0'+n:''+n}
 
 /* ===== HEX MAP ===== */
-var R=88,TRI=[],ORD=[],TOTAL_SEC=5,viewSec=1,swiped=false;
+var R=88,TRI=[],ORD=[],TOTAL_SEC=2,viewSec=1,swiped=false;
 function secOf(lv){return Math.min(TOTAL_SEC,Math.floor((lv-1)/SEC)+1)}
 function maxOpenSec(){return Math.min(TOTAL_SEC,Math.floor(S.done/SEC)+1)}
 function isOpen(lv){return lv<=S.done+1}
@@ -230,6 +243,13 @@ function hexp(r){return pts([0,1,2,3,4,5].map(function(i){return V(i,r)}))}
 (function(){var O=[0,0],i;for(i=0;i<6;i++){var A=V(i,R),B=V(i+1,R),ab=mid(A,B),oa=mid(O,A),ob=mid(O,B);TRI.push([O,oa,ob],[oa,A,ab],[oa,ab,ob],[ob,ab,B])}
  for(var t=0;t<4;t++)for(i=0;i<6;i++)ORD.push(i*4+t)})();
 function showSec(s){viewSec=Math.max(1,Math.min(maxOpenSec(),s));hexRender()}
+/* v1.7: debounce the map re-render after thumbnails load. Each load used to call
+   hexRender() directly, and each re-render queued another callback per still-loading
+   image — the callbacks doubled with every finished image (2^N renders), freezing
+   the app once a section had many completed levels. Now all completions in one
+   tick collapse into a single scheduled re-render. */
+var hexPend=false;
+function hexRe(){if(hexPend)return;hexPend=true;setTimeout(function(){hexPend=false;if($('home').classList.contains('on'))hexRender()},0)}
 function hexRender(){var base=(viewSec-1)*SEC,need=[],doneInSec=0,h='<polygon points="'+hexp(102)+'" fill="#fdc22d" stroke="#f09a1a" stroke-width="3" stroke-linejoin="round"/><polygon points="'+hexp(92)+'" fill="#fff6e8"/>';
  for(var j=0;j<24;j++){var lv=base+j+1,P=pts(TRI[ORD[j]]),n=imgN(lv),dn=lv<=S.done;
   if(dn)doneInSec++;
@@ -239,7 +259,7 @@ function hexRender(){var base=(viewSec-1)*SEC,need=[],doneInSec=0,h='<polygon po
  h+='<circle r="17" fill="#fff6e8" stroke="#f2dcc0" stroke-width="3" class="hx" data-lv="'+lastLv+'"/><text y="7" text-anchor="middle" font-size="18" style="pointer-events:none">⭐</text>';
  $('hex').innerHTML=h;$('sec').textContent='Section '+viewSec+' / '+TOTAL_SEC;$('cnt').textContent=doneInSec+'/'+SEC;
  document.querySelectorAll('#hex .hx').forEach(function(el){el.addEventListener('click',function(){if(swiped)return;var lv=+el.getAttribute('data-lv');if(isOpen(lv))start(lv)})});
- need.forEach(function(n){load(n,function(){if($('home').classList.contains('on'))hexRender()})})}
+ need.forEach(function(n){load(n,function(){hexRe()})})}
 /* swipe left/right on the map to change section + arrow buttons + logo dance */
 (function(){var hw=$('hexw'),sx=0,sy=0;
  hw.addEventListener('touchstart',function(e){if(e.touches.length){sx=e.touches[0].clientX;sy=e.touches[0].clientY}},{passive:true});
@@ -286,8 +306,8 @@ function draw(){var b=$('board');[].slice.call(b.querySelectorAll('.t')).forEach
   if(to>=0&&to!=f&&order[to]!=to){var t=order[f];order[f]=order[to];order[to]=t;statSwap(order[f]==f||order[to]==to);beep(440,.05)}draw()}
  b.addEventListener('pointerup',function(e){end(e,true)});b.addEventListener('pointercancel',function(e){end(e,false)});
 })();
-function win(){beep(880,.3);vib();speak('Level Complete!');confetti();S.done=Math.max(S.done,L);save();
- showWin({rib:'Level Complete!',img:img,time:statTime(),moves:ST.moves,combo:ST.best,line:ST.best>=8?'Combo Burst! Your combo outperformed '+Math.min(96,50+ST.best*4)+'% of players!':'Nice! Level complete!',next:'Next Puzzle',onNext:function(){if(L%2==0)interstitial();if(L>=SEC*TOTAL_SEC){home()}else{start(L+1)}}})}
+function win(){beep(880,.3);vib();speak('Level Complete!');confetti();S.done=Math.max(S.done,L);var cyc=L>=SEC*TOTAL_SEC;if(cyc)S.done=0;save();
+ showWin({rib:'Level Complete!',img:img,time:statTime(),moves:ST.moves,combo:ST.best,line:cyc?'All 50 complete — starting again from Level 1!':(ST.best>=8?'Combo Burst! Your combo outperformed '+Math.min(96,50+ST.best*4)+'% of players!':'Nice! Level complete!'),next:'Next Puzzle',onNext:function(){if(L%2==0)interstitial();if(cyc)start(1);else start(L+1)}})}
 $('wnext').onclick=function(){var f=winNext;winNext=null;$('pwin').classList.remove('on');if(f)f()};
 $('whome').onclick=function(){winNext=null;$('pwin').classList.remove('on');viewSec=secOf(S.done+1);home()};
 $('hint').onclick=function(){if(over)return;
@@ -378,7 +398,36 @@ $('chessbtn').onclick=function(){location.href='chess3d.html'};
 
 
 
+/* v1.7 splash: shown on app start only (not on a quick return within 10 min); a new quote every time */
+var QUOTES=[
+'Your attitude, not your aptitude, will determine your altitude. — Zig Ziglar',
+'The only way to do great work is to love what you do. — Steve Jobs',
+'Believe you can and you\u2019re halfway there. — Theodore Roosevelt',
+'It always seems impossible until it\u2019s done. — Nelson Mandela',
+'Don\u2019t watch the clock; do what it does. Keep going. — Sam Levenson',
+'Success is not final, failure is not fatal: it is the courage to continue that counts. — Winston Churchill',
+'The future depends on what you do today. — Mahatma Gandhi',
+'Dream big and dare to fail. — Norman Vaughan',
+'Every day is a new beginning. Take a deep breath and start again.',
+'Small steps every day lead to big changes.',
+'The best time to plant a tree was twenty years ago. The second best time is now. — Chinese Proverb',
+'It does not matter how slowly you go as long as you do not stop. — Confucius',
+'You are never too old to set another goal or to dream a new dream. — C.S. Lewis',
+'Hard work beats talent when talent doesn\u2019t work hard. — Tim Notke',
+'The harder you work for something, the greater you\u2019ll feel when you achieve it.'];
+function splash(){var sp=$('splash');if(!sp)return;var now=Date.now(),last=null;
+ try{last=JSON.parse(localStorage.getItem('pm_splash')||'null')}catch(e){}
+ function fin(){if(sp._done)return;sp._done=true;sp.classList.add('off');setTimeout(function(){sp.style.display='none'},500)}
+ if(last&&now-last.t<600000){sp.style.display='none';return}
+ var i;do{i=Math.floor(Math.random()*QUOTES.length)}while(QUOTES.length>1&&last&&i===last.q);
+ $('spq').textContent='\u201C'+QUOTES[i]+'\u201D';
+ try{localStorage.setItem('pm_splash',JSON.stringify({t:now,q:i}))}catch(e){}
+ sp.style.display='flex';
+ setTimeout(function(){$('spfill').style.width='100%'},50);
+ setTimeout(fin,1300);
+ sp.onclick=fin}
+
 var td=new Date().toDateString();if(S.last!==td){var y=new Date(Date.now()-864e5).toDateString();S.streak=S.last===y?S.streak+1:1;S.longest=Math.max(S.longest,S.streak);S.last=td}
 viewSec=secOf(S.done+1);
-save();home();
+save();home();splash();
 </script></body></html>

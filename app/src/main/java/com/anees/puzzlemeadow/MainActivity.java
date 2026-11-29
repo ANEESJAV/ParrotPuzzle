@@ -3,6 +3,8 @@ package com.anees.puzzlemeadow;
 import android.app.Activity;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.DisplayMetrics;
 import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
@@ -13,6 +15,7 @@ import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import com.google.android.gms.ads.AdError;
+import com.google.android.gms.ads.AdListener;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
@@ -38,6 +41,17 @@ public class MainActivity extends Activity {
     private RewardedAd rewardedAd;
     private boolean rewardEarned = false;
     private long lastBackPress = 0;
+    // Banner retry: the banner used to load exactly once in onCreate, so one failed
+    // load left it empty forever. Retry 30s after a failure; reload on resume if empty.
+    private Handler bannerHandler = new Handler(Looper.getMainLooper());
+    private boolean bannerLoaded = false;
+    private final Runnable bannerRetry = new Runnable() {
+        @Override public void run() { loadBanner(); }
+    };
+
+    private void loadBanner() {
+        if (adView != null) adView.loadAd(new AdRequest.Builder().build());
+    }
 
     // ---------- Back button: WebView history first, then page handler, then double-back to exit ----------
     @Override
@@ -90,7 +104,17 @@ public class MainActivity extends Activity {
         setContentView(root);
 
         MobileAds.initialize(this, status -> {});
-        adView.loadAd(new AdRequest.Builder().build());
+        adView.setAdListener(new AdListener() {
+            @Override public void onAdLoaded() {
+                bannerLoaded = true;
+                bannerHandler.removeCallbacks(bannerRetry);
+            }
+            @Override public void onAdFailedToLoad(LoadAdError e) {
+                bannerLoaded = false;
+                bannerHandler.postDelayed(bannerRetry, 30000);
+            }
+        });
+        loadBanner();
         loadInterstitial();
         loadRewarded();
     }
@@ -165,6 +189,6 @@ public class MainActivity extends Activity {
 
     // ---------- Lifecycle ----------
     @Override protected void onPause()   { if (adView != null) adView.pause();  webView.onPause();  super.onPause(); }
-    @Override protected void onResume()  { super.onResume(); webView.onResume(); if (adView != null) adView.resume(); }
-    @Override protected void onDestroy() { if (adView != null) adView.destroy(); webView.destroy(); super.onDestroy(); }
+    @Override protected void onResume()  { super.onResume(); webView.onResume(); if (adView != null) { adView.resume(); if (!bannerLoaded) loadBanner(); } }
+    @Override protected void onDestroy() { bannerHandler.removeCallbacks(bannerRetry); if (adView != null) adView.destroy(); webView.destroy(); super.onDestroy(); }
 }
