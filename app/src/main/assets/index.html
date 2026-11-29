@@ -42,7 +42,7 @@ h1{flex:1;text-align:center;font-size:24px;margin:0}
 .track i{display:block;height:100%;width:0;background:#2fc24a;transition:width .3s}
 .pct{font-weight:900;min-width:48px}
 #board{display:grid;gap:0;width:min(92vw,420px,62vh);aspect-ratio:1;margin-top:10px;background:#0001;border-radius:12px;overflow:hidden;position:relative;touch-action:none}
-.t{background-repeat:no-repeat;border:0;padding:0;border-radius:0;touch-action:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
+.t{background-repeat:no-repeat;border:0;padding:0;border-radius:0;touch-action:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);transition:transform .15s ease}
 .t.ok,#board.done .t{box-shadow:none}
 .t.drag{opacity:.25}
 .t.over{outline:3px solid #ffc933;outline-offset:-3px}
@@ -302,27 +302,58 @@ $('ayes').onclick=function(){stopAskT();$('pask').classList.remove('on');reward(
 function interstitial(){if(window.Android&&Android.showInterstitial)Android.showInterstitial()}
 
 /* ===== GAME ===== */
-var L,N,img,order,sel,hints,peeks,over,pt;
+var L,N,img,order,rot,sel,hints,peeks,over,pt;
 function gsize(l){return l<2?2:l<4?3:l<7?4:l<11?5:l<21?6:7}
 function setb(id,v){var e=$(id);e.textContent=v>0?v:'AD';e.className=v>0?'':'ad'}
 function badges(){setb('hc',hints);setb('pk',peeks)}
 function start(lv){L=lv||S.done+1;if(!isOpen(L))return;load(imgN(L),function(u){img=u;N=gsize(L);poolRefill();hints=S.hints;peeks=S.peeks;sel=null;over=false;statReset();
  var o,ok;do{o=[];for(var i=0;i<N*N;i++)o.push(i);for(i=o.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=o[i];o[i]=o[j];o[j]=t}ok=o.every(function(v,i){return v!=i})}while(!ok);order=o;
+ /* v1.8.0: L21+ tiles start rotated (0/90/180/270, per tile, in-memory only —
+    restarting the level re-randomizes; nothing is saved to localStorage.
+    Rotation travels with the tile: rot[] is indexed by TILE VALUE, so swaps
+    need no rotation bookkeeping. L1-20: all 0, behaviour identical to before. */
+ rot=[];for(var i=0;i<N*N;i++)rot.push(L>=21?[0,90,180,270][Math.floor(Math.random()*4)]:0);
  $('lv').textContent='Level '+L;badges();hidePeek();$('board').classList.remove('done');document.querySelectorAll('#stars span').forEach(function(s){s.classList.remove('on')});draw();show('game')})}
-function draw(){var b=$('board');[].slice.call(b.querySelectorAll('.t')).forEach(function(e){e.remove()});b.style.gridTemplateColumns='repeat('+N+',1fr)';
- order.forEach(function(v,pos){var d=document.createElement('button');d.className='t'+(v==pos?' ok':'');d.dataset.p=pos;d.style.backgroundImage='url("'+img+'")';d.style.backgroundSize=N*100+'% '+N*100+'%';
-  d.style.backgroundPosition=(v%N)*100/(N-1)+'% '+Math.floor(v/N)*100/(N-1)+'%';b.appendChild(d)});
- var c=order.filter(function(v,i){return v==i}).length,p=Math.round(c/(N*N)*100);$('pct').textContent=p+'%';$('fill').style.width=p+'%';
+/* v1.8.0: progress/win check, factored out of draw() so a tap-rotate can update
+   it without rebuilding all tiles (which would kill the rotate animation).
+   A tile counts as correct only when its position AND its rotation are right. */
+function prog(){var c=order.filter(function(v,i){return v==i&&rot[v]===0}).length,p=Math.round(c/(N*N)*100);$('pct').textContent=p+'%';$('fill').style.width=p+'%';
  var ss=document.querySelectorAll('#stars span');[25,50,75].forEach(function(m,i){if(p>=m&&!ss[i].classList.contains('on')){ss[i].classList.add('on');toast(['Nice!','Great!','Awesome!'][i]);beep(660+i*120,.15);speak(['Nice!','Great!','Awesome!'][i])}});
  if(c==N*N&&!over){over=true;$('board').classList.add('done');setTimeout(win,1100)}}
-(function(){var b=$('board'),g=null,from=-1,ov=-1;
+function draw(){var b=$('board');[].slice.call(b.querySelectorAll('.t')).forEach(function(e){e.remove()});b.style.gridTemplateColumns='repeat('+N+',1fr)';
+ order.forEach(function(v,pos){var d=document.createElement('button');d.className='t'+(v==pos&&rot[v]===0?' ok':'')+(sel==pos?' sel':'');d.dataset.p=pos;d.style.backgroundImage='url("'+img+'")';d.style.backgroundSize=N*100+'% '+N*100+'%';
+  d.style.backgroundPosition=(v%N)*100/(N-1)+'% '+Math.floor(v/N)*100/(N-1)+'%';if(rot[v])d.style.transform='rotate('+rot[v]+'deg)';b.appendChild(d)});
+ prog()}
+function gTap(pos){if(over)return;
+ if(order[pos]==pos&&rot[pos]===0)return; // fully correct tile: nothing to do
+ if(sel==null){sel=pos;draw();return}
+ if(sel==pos){
+  /* v1.8.0: L21+ — tapping the already-selected tile rotates it 90° clockwise.
+     The tile is updated in place (not rebuilt) so the CSS transition animates
+     the turn; prog() then re-checks progress/win. L<21: re-tap deselects. */
+  if(L>=21){var v=order[pos];rot[v]=(rot[v]+90)%360;
+   var el=$('board').querySelector('.t[data-p="'+pos+'"]');
+   if(el){el.classList.remove('drag');el.style.transform=rot[v]?'rotate('+rot[v]+'deg)':'';el.classList.toggle('ok',order[pos]==pos&&rot[v]===0)}
+   beep(520,.05);prog()}
+  else{sel=null;draw()}
+  return}
+ var a=sel,b2=pos;sel=null;var t=order[a];order[a]=order[b2];order[b2]=t;
+ statSwap(order[a]==a||order[b2]==b2);beep(440,.05);draw()}
+(function(){var b=$('board'),g=null,from=-1,ov=-1,moved=false;
  function posAt(x,y){var r=b.getBoundingClientRect(),c=Math.floor((x-r.left)/(r.width/N)),w=Math.floor((y-r.top)/(r.height/N));return(c<0||w<0||c>=N||w>=N)?-1:w*N+c}
  function mark(p){var ts=b.querySelectorAll('.t');if(ov>=0&&ts[ov])ts[ov].classList.remove('over');ov=p;if(p>=0&&p!=from&&ts[p]&&order[p]!=p)ts[p].classList.add('over')}
- b.addEventListener('pointerdown',function(e){if(over||$('pv').classList.contains('on'))return;var t=e.target.closest('.t');if(!t)return;var p=+t.dataset.p;if(order[p]==p)return;
-  from=p;t.classList.add('drag');var r=t.getBoundingClientRect();g=t.cloneNode(true);g.className='ghost t';g.style.width=r.width+'px';g.style.height=r.height+'px';g.style.left=(e.clientX-r.width/2)+'px';g.style.top=(e.clientY-r.height/2)+'px';document.body.appendChild(g);try{b.setPointerCapture(e.pointerId)}catch(x){}vib();e.preventDefault()});
- b.addEventListener('pointermove',function(e){if(!g)return;g.style.left=(e.clientX-g.offsetWidth/2)+'px';g.style.top=(e.clientY-g.offsetHeight/2)+'px';mark(posAt(e.clientX,e.clientY))});
+ b.addEventListener('pointerdown',function(e){if(over||$('pv').classList.contains('on'))return;var t=e.target.closest('.t');if(!t)return;var p=+t.dataset.p;if(order[p]==p&&rot[p]===0)return;
+  /* v1.8.0: a position-correct but rotated tile (L21+) must still take a tap so
+     it can be rotated; only a fully-correct tile is untouchable. */
+  moved=false;from=p;t.classList.add('drag');var r=t.getBoundingClientRect();g=t.cloneNode(true);g.className='ghost t';g.style.transform=(rot[order[p]]?'rotate('+rot[order[p]]+'deg) ':'')+'scale(1.1)';g.style.width=r.width+'px';g.style.height=r.height+'px';g.style.left=(e.clientX-r.width/2)+'px';g.style.top=(e.clientY-r.height/2)+'px';document.body.appendChild(g);try{b.setPointerCapture(e.pointerId)}catch(x){}vib();e.preventDefault()});
+ b.addEventListener('pointermove',function(e){if(!g)return;moved=true;g.style.left=(e.clientX-g.offsetWidth/2)+'px';g.style.top=(e.clientY-g.offsetHeight/2)+'px';mark(posAt(e.clientX,e.clientY))});
  function end(e,ok){if(!g)return;g.remove();g=null;var to=ok?posAt(e.clientX,e.clientY):-1,f=from;from=-1;mark(-1);
-  if(to>=0&&to!=f&&order[to]!=to){var t=order[f];order[f]=order[to];order[to]=t;statSwap(order[f]==f||order[to]==to);beep(440,.05)}draw()}
+  if(!moved){if(f>=0)gTap(f);return}
+  /* v1.8.0: a drag must not displace a position-correct tile (it can only be
+     rotated by tapping); order[f]!=f is a no-op for L<21, where pointerdown
+     already blocks correct tiles. Rotation travels with the tile: rot[] is
+     indexed by tile value, so swapping order[] needs no rotation bookkeeping. */
+  if(to>=0&&to!=f&&order[to]!=to&&order[f]!=f){var t=order[f];order[f]=order[to];order[to]=t;statSwap(order[f]==f||order[to]==to);beep(440,.05)}draw()}
  b.addEventListener('pointerup',function(e){end(e,true)});b.addEventListener('pointercancel',function(e){end(e,false)});
 })();
 function win(){beep(880,.3);vib();speak('Level Complete!');confetti();S.done=Math.max(S.done,L);var cyc=L>=SEC*TOTAL_SEC;if(cyc)S.done=0;save();
@@ -331,9 +362,9 @@ $('wnext').onclick=function(){var f=winNext;winNext=null;$('pwin').classList.rem
 $('whome').onclick=function(){winNext=null;$('pwin').classList.remove('on');viewSec=secOf(S.done+1);home()};
 $('hint').onclick=function(){if(over)return;
  if(hints<1)return ask('No hints left! Watch an ad to get 3 more hints 💡'+refillWait(),function(){hints=Math.min(POOL_HINTS_MAX,hints+3);S.hints=hints;poolSetFull();if(hints>=POOL_HINTS_MAX&&S.peeks>=POOL_PEEKS_MAX)notifyCancel();save();badges();toast('+3 Hints!')});
- var p=-1;for(var i=0;i<order.length;i++)if(order[i]!=i){p=i;break}if(p<0)return;
+ var p=-1;for(var i=0;i<order.length;i++)if(order[i]!=i||rot[order[i]]!==0){p=i;break}if(p<0)return;
  poolClockStart();hints--;S.hints=hints;save();badges();var bl=$('bulb');bl.classList.remove('go');void bl.offsetWidth;bl.classList.add('go');
- setTimeout(function(){var j=order.indexOf(p),t=order[p];order[p]=order[j];order[j]=t;statSwap(true);sel=null;draw()},500)};
+ setTimeout(function(){var j=order.indexOf(p),t=order[p];order[p]=order[j];order[j]=t;rot[p]=0;statSwap(true);sel=null;draw()},500)};
 function hidePeek(){clearTimeout(pt);$('pv').classList.remove('on')}
 $('peek').onclick=function(){if(over)return;
  if(peeks<1)return ask('No peeks left! Watch an ad to see the full picture 2 more times 👁'+refillWait(),function(){peeks=Math.min(POOL_PEEKS_MAX,peeks+2);S.peeks=peeks;poolSetFull();if(peeks>=POOL_PEEKS_MAX&&S.hints>=POOL_HINTS_MAX)notifyCancel();save();badges();toast('+2 Peeks!')});
