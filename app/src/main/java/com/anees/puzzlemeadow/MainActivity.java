@@ -1,7 +1,10 @@
 package com.anees.puzzlemeadow;
 
+import android.Manifest;
 import android.app.Activity;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -13,6 +16,17 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.LinearLayout;
 import android.widget.Toast;
+
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import androidx.work.ExistingPeriodicWorkPolicy;
+import androidx.work.ExistingWorkPolicy;
+import androidx.work.OneTimeWorkRequest;
+import androidx.work.PeriodicWorkRequest;
+import androidx.work.WorkManager;
+
+import java.util.Calendar;
+import java.util.concurrent.TimeUnit;
 
 import com.google.android.gms.ads.AdError;
 import com.google.android.gms.ads.AdListener;
@@ -118,6 +132,7 @@ public class MainActivity extends Activity {
         loadBanner();
         loadInterstitial();
         loadRewarded();
+        setupNotifications();
     }
 
     // ---------- JS bridge ----------
@@ -127,6 +142,65 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void showRewardedAd() { runOnUiThread(MainActivity.this::showRewardedAd); }
+
+        // Refill notice: the game calls these when the hints/peeks pool drops
+        // below full (schedule) and when it is refilled early by an ad (cancel).
+        @JavascriptInterface
+        public void scheduleRefillNotice() { runOnUiThread(() -> MainActivity.this.scheduleRefillNotice()); }
+
+        @JavascriptInterface
+        public void cancelRefillNotice() { runOnUiThread(() -> MainActivity.this.cancelRefillNotice()); }
+    }
+
+    // ---------- Local notifications (no Firebase, no server) ----------
+    private static final int NOTIFICATION_PERMISSION_REQUEST = 1001;
+    private static final String DAILY_REMINDER_WORK = "daily_reminder";
+    private static final String REFILL_NOTICE_WORK = "refill_notice";
+
+    private void setupNotifications() {
+        Notifications.createChannel(this);
+        scheduleDailyReminder();
+        // Android 13+ needs the notification permission at runtime. Ask once;
+        // if the user denies, notifications simply do not show — nothing breaks.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                        != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this,
+                    new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                    NOTIFICATION_PERMISSION_REQUEST);
+        }
+    }
+
+    private void scheduleDailyReminder() {
+        // First run at the next 10:00 AM local time, then every 24 hours.
+        // WorkManager may deliver within an hour or so of that time.
+        Calendar now = Calendar.getInstance();
+        Calendar next = (Calendar) now.clone();
+        next.set(Calendar.HOUR_OF_DAY, 10);
+        next.set(Calendar.MINUTE, 0);
+        next.set(Calendar.SECOND, 0);
+        next.set(Calendar.MILLISECOND, 0);
+        if (!next.after(now)) next.add(Calendar.DAY_OF_YEAR, 1);
+        long delayMs = next.getTimeInMillis() - now.getTimeInMillis();
+        PeriodicWorkRequest request = new PeriodicWorkRequest.Builder(
+                ReminderWorker.class, 24, TimeUnit.HOURS)
+                .setInitialDelay(delayMs, TimeUnit.MILLISECONDS)
+                .build();
+        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
+                DAILY_REMINDER_WORK, ExistingPeriodicWorkPolicy.KEEP, request);
+    }
+
+    private void scheduleRefillNotice() {
+        OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(RefillWorker.class)
+                .setInitialDelay(4, TimeUnit.HOURS)
+                .addTag("refill_notice")
+                .build();
+        WorkManager.getInstance(this).enqueueUniqueWork(
+                REFILL_NOTICE_WORK, ExistingWorkPolicy.REPLACE, request);
+    }
+
+    private void cancelRefillNotice() {
+        WorkManager.getInstance(this).cancelUniqueWork(REFILL_NOTICE_WORK);
     }
 
     private void callJsReward(boolean ok, String reason) {
