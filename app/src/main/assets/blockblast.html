@@ -335,6 +335,7 @@
     gameOverOverlay.classList.remove('show');
     clearFullestRows();
     checkGameOver();
+    requestDraw();
   }
 
   const GRID_SIZE = 8;
@@ -445,6 +446,7 @@
     boardY = 6;
     dockY = boardY + actualBoardSize + 14;
     dockHeight = height - dockY - 6;
+    requestDraw();
   }
 
   function initGame() {
@@ -457,6 +459,7 @@
     updateUI();
     spawnDockPieces();
     gameOverOverlay.classList.remove('show');
+    requestDraw();
   }
 
   function randomPiece() {
@@ -862,7 +865,15 @@
     }
 
     ctx.restore();
-    requestAnimationFrame(render);
+  }
+  /* On-demand rendering: draw once per state change; keep frames running
+     only while a short animation (shake / particles / floating text / drag) is active. */
+  let rafId = null;
+  function requestDraw(){ if (rafId === null) rafId = requestAnimationFrame(frame); }
+  function frame(){
+    rafId = null;
+    render();
+    if (shakeTime > 0 || particles.length || floatingTexts.length || dragging) rafId = requestAnimationFrame(frame);
   }
 
   // Pointer Input Handling (Mouse + Touch)
@@ -924,6 +935,7 @@
           clearCols: []
         };
         updateDragPosition(pos);
+        requestDraw();
       }
     }
   }
@@ -933,6 +945,7 @@
     e.preventDefault();
     const pos = getPointerPos(e);
     updateDragPosition(pos);
+    requestDraw();
   }
 
   function onPointerUp() {
@@ -943,6 +956,7 @@
       playTone(180, 'sine', 0.07, 0.08);
     }
     dragging = null;
+    requestDraw();
   }
 
   canvas.addEventListener('mousedown', onPointerDown);
@@ -971,7 +985,7 @@
 
   resize();
   initGame();
-  requestAnimationFrame(render);
+  requestDraw();
 })();
 </script>
   <div id="adov"><div>Ad is playing…</div><div id="adn">3</div></div>

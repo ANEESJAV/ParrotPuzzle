@@ -105,7 +105,15 @@ function search(s,d,a,b){const L=legal(s),w=s.turn==='w';
 /* ---------- 3D SCENE ---------- */
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,.1,100);
 const ren=new THREE.WebGLRenderer({antialias:true,alpha:true});ren.shadowMap.enabled=true;document.body.appendChild(ren.domElement);
-function resize(){ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+/* On-demand rendering: draw once per state change; keep frames running
+   only while a piece-move animation is active. */
+let rafId=null;
+function requestDraw(){if(rafId===null)rafId=requestAnimationFrame(drawFrame)}
+function drawFrame(){rafId=null;
+ if(anim){const k=Math.min(1,(performance.now()-anim.t0)/380);anim.o.position.lerpVectors(anim.from,anim.to,k);anim.o.position.y=Math.sin(k*Math.PI)*.7;if(k>=1)anim=null}
+ ren.render(scene,cam);
+ if(anim)rafId=requestAnimationFrame(drawFrame)}
+function resize(){ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();requestDraw()}
 addEventListener('resize',resize);resize();
 scene.add(new THREE.HemisphereLight(0xffffff,0x666677,.75));
 const sun=new THREE.DirectionalLight(0xffffff,.8);sun.position.set(5,12,6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
@@ -134,7 +142,7 @@ const PG=new THREE.Group(),MG=new THREE.Group();scene.add(PG,MG);
 const pos=i=>new THREE.Vector3((i&7)-3.5,0,(i>>3)-3.5);
 /* ---------- CAMERA ---------- */
 let th=0,ph=.95,dist=12;
-function setCam(){cam.position.set(dist*Math.sin(ph)*Math.sin(th),dist*Math.cos(ph),dist*Math.sin(ph)*Math.cos(th));cam.lookAt(0,0,0)}
+function setCam(){cam.position.set(dist*Math.sin(ph)*Math.sin(th),dist*Math.cos(ph),dist*Math.sin(ph)*Math.cos(th));cam.lookAt(0,0,0);requestDraw()}
 setCam();
 const ptr=new Map();let moved=0,pinch=0;
 const cv=ren.domElement;
@@ -196,7 +204,7 @@ const mat=(c,o)=>MC[c+'_'+o]||(MC[c+'_'+o]=new THREE.MeshBasicMaterial({color:c,
 let rn=0;
 function pl(i,c,o,s=.96,rz=0){const m=new THREE.Mesh(PL,mat(c,o));m.rotation.x=-Math.PI/2;m.rotation.z=rz;m.scale.set(s,s,1);m.position.copy(pos(i));m.position.y=.012;m.renderOrder=rn++;m.userData.sq=i;MG.add(m)}
 function sync(m){PG.clear();for(let i=0;i<64;i++){const p=S.b[i];if(!p)continue;const o=mk(p);o.position.copy(pos(i));o.userData.sq=i;PG.add(o);
- if(m&&i===m.t)anim={o,from:pos(m.f),to:pos(i),t0:performance.now()}}}
+ if(m&&i===m.t)anim={o,from:pos(m.f),to:pos(i),t0:performance.now()}}requestDraw()}
 function lost(){const c={P:8,N:2,B:2,R:2,Q:1,p:8,n:2,b:2,r:2,q:1};for(const p of S.b)if(p&&c[p]!==undefined)c[p]--;let w='',b='';
  for(const t of'QRBNP'){w+=GL[t].repeat(Math.max(0,c[t]));b+=GL[t.toLowerCase()].repeat(Math.max(0,c[t.toLowerCase()]))}
  $('pcb').classList.toggle('dis',!(w+b).length);$('pc').innerHTML=`White lost: ${w||'—'}<br>Black lost: ${b||'—'}`}
@@ -208,7 +216,7 @@ function show(){MG.clear();rn=0;
   const sh=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,d-.35,12),M);sh.rotation.x=Math.PI/2;sh.position.z=(d-.35)/2;
   const hd=new THREE.Mesh(new THREE.ConeGeometry(.24,.4,16),M);hd.rotation.x=Math.PI/2;hd.position.z=d-.2;
   g.add(sh,hd);g.position.copy(a);g.position.y=.9;g.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);g.renderOrder=20;sh.renderOrder=hd.renderOrder=20;MG.add(g)}
- lost()}
+ lost();requestDraw()}
 /* ---------- FLOW ---------- */
 function status(){const L=legal(S),w=S.turn==='w',k=S.b.indexOf(w?'K':'k'),chk=attacked(S.b,k,!w);over=!L.length;chkSq=chk?k:-1;
  $('st').textContent=over?(chk?`Checkmate! ${w?'Black':'White'} wins! 🎉`:'Stalemate — Draw 🤝'):`${w?'White':'Black'} to move`+(chk?' — CHECK!':'');return chk}
@@ -247,7 +255,5 @@ $('lk').onclick=()=>{locked=!locked;$('lk').innerHTML=(locked?'🔒':'🔓')+'<s
 $('fb').onclick=()=>{if(!locked){th+=Math.PI;setCam()}};
 $('sb').onclick=()=>{mute=!mute;$('sb').textContent=mute?'🔇':'🔊';if(mute&&window.speechSynthesis)speechSynthesis.cancel()};
 lvT();stTxt();sync();status();show();
-(function loop(){requestAnimationFrame(loop);
- if(anim){const k=Math.min(1,(performance.now()-anim.t0)/380);anim.o.position.lerpVectors(anim.from,anim.to,k);anim.o.position.y=Math.sin(k*Math.PI)*.7;if(k>=1)anim=null}
- ren.render(scene,cam)})();
+requestDraw();
 </script></body></html>

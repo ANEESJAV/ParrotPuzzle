@@ -34,6 +34,7 @@ public class MainActivity extends Activity {
     private WebView webView;
     private AdView adView;
     private InterstitialAd interstitialAd;
+    private boolean pendingShowInterstitial = false;
     private RewardedAd rewardedAd;
     private boolean rewardEarned = false;
     private long lastBackPress = 0;
@@ -112,13 +113,18 @@ public class MainActivity extends Activity {
     private void loadInterstitial() {
         InterstitialAd.load(this, INTERSTITIAL_ID, new AdRequest.Builder().build(),
                 new InterstitialAdLoadCallback() {
-                    @Override public void onAdLoaded(InterstitialAd ad) { interstitialAd = ad; }
-                    @Override public void onAdFailedToLoad(LoadAdError e) { interstitialAd = null; }
+                    @Override public void onAdLoaded(InterstitialAd ad) {
+                        interstitialAd = ad;
+                        // A show was requested while no ad was ready: show it now that one loaded.
+                        if (pendingShowInterstitial) { pendingShowInterstitial = false; showInterstitialAd(); }
+                    }
+                    @Override public void onAdFailedToLoad(LoadAdError e) { interstitialAd = null; pendingShowInterstitial = false; }
                 });
     }
 
     private void showInterstitialAd() {
-        if (interstitialAd == null) { loadInterstitial(); return; }
+        if (interstitialAd == null) { pendingShowInterstitial = true; loadInterstitial(); return; }
+        pendingShowInterstitial = false;
         interstitialAd.setFullScreenContentCallback(new FullScreenContentCallback() {
             @Override public void onAdDismissedFullScreenContent() { interstitialAd = null; loadInterstitial(); }
             @Override public void onAdFailedToShowFullScreenContent(AdError e) { interstitialAd = null; loadInterstitial(); }
