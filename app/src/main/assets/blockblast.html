@@ -270,7 +270,7 @@
           <span class="stat-value best-value" id="finalBest">0</span>
         </div>
       </div>
-      <div class="lives-line" id="livesLine">Aaj ki free lives: ❤❤❤</div>
+      <div class="lives-line" id="livesLine">Today's free lives: ❤❤❤</div>
       <button class="play-btn" id="freeContinueBtn">❤ Free Continue (3 left)</button>
       <button class="play-btn orange" id="adContinueBtn">▶ Watch Ad — Continue</button>
       <button class="play-btn" id="playAgainBtn">Play Again</button>
@@ -306,7 +306,7 @@
   var rwCb=null;
   function reward(cb){rwCb=cb;if(window.Android&&Android.showRewardedAd)Android.showRewardedAd();else fakeAd()}
   window.onRewardEarned=function(){var f=rwCb;rwCb=null;if(f)f()};
-  window.onRewardFailed=function(){rwCb=null;toastBB('Ad available nahi hai, baad mein try karo')};
+  window.onRewardFailed=function(){rwCb=null;toastBB('Ad not available, try again later')};
   window.onRewardResult=function(ok,reason){if(ok){window.onRewardEarned()}else{window.onRewardFailed()}};
   function fakeAd(){var n=3;adn.textContent=n;adov.classList.add('on');var t=setInterval(function(){n--;adn.textContent=n;if(n<=0){clearInterval(t);adov.classList.remove('on');window.onRewardEarned()}},1000)}
 
@@ -316,9 +316,9 @@
   function saveLives(){try{localStorage.setItem('bb_lives',JSON.stringify(lives))}catch(e){}}
   function refreshLivesUI(){
     if(lives.date!==todayStrBB()){lives={date:todayStrBB(),free:3};saveLives()}
-    livesLine.textContent='Aaj ki free lives: '+'❤'.repeat(lives.free)+'🤍'.repeat(3-lives.free);
+    livesLine.textContent="Today's free lives: "+'❤'.repeat(lives.free)+'🤍'.repeat(3-lives.free);
     if(lives.free>0){freeContinueBtn.disabled=false;freeContinueBtn.textContent='❤ Free Continue ('+lives.free+' left)'}
-    else{freeContinueBtn.disabled=true;freeContinueBtn.textContent='❤ Free lives khatam — kal 3 free milenge'}
+    else{freeContinueBtn.disabled=true;freeContinueBtn.textContent='❤ Free lives finished — 3 free again tomorrow'}
   }
   function clearFullestRows(){
     var counts=[],total=0;
@@ -974,7 +974,7 @@
   requestAnimationFrame(render);
 })();
 </script>
-  <div id="adov"><div>Ad chal raha hai…</div><div id="adn">3</div></div>
+  <div id="adov"><div>Ad is playing…</div><div id="adn">3</div></div>
   <div id="bbtoast"></div>
 </body>
 </html>
