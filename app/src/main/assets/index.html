@@ -18,6 +18,9 @@ button{font-family:inherit;cursor:pointer}
 .coin.cal{background:#fff;color:#333;font-weight:900;font-size:30px}
 .coin small{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);background:#26304a;color:#fff;border-radius:8px;padding:2px 8px;font-size:12px;white-space:nowrap}
 .coin img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.coin.locked{filter:grayscale(1);opacity:.55}
+.coin .lk{display:none;position:absolute;right:-4px;top:-4px;font-size:22px;z-index:2}
+.coin.locked .lk{display:block}
 .logo{text-align:center;font-size:30px;line-height:.95;font-weight:900;color:#fff;-webkit-text-stroke:2px #1f4fa8;paint-order:stroke fill;text-shadow:0 3px 0 #1f4fa8}
 .logo span{display:block;margin-top:4px;background:#78d86a;color:#fff;font-size:15px;border-radius:12px;padding:2px 12px;-webkit-text-stroke:0;text-shadow:0 1px 0 #2a7a24}
 .logo img{width:84px;height:84px;object-fit:cover;border-radius:50%;border:3px solid #fff;display:block;margin:0 auto 6px}
@@ -120,9 +123,9 @@ h1{flex:1;text-align:center;font-size:24px;margin:0}
 <div id="app">
 <section class="scr on" id="home">
  <div class="row"><button class="av" id="bav"></button><div class="fl">🔥 <span id="sk">1</span></div><i style="flex:1"></i><button class="gear" id="gear">⚙️</button></div>
- <div class="mid"><button class="coin" id="blocksbtn"><img src="icons/blocks.png" alt="Blocks"><small>Blocks</small></button><div class="logo" id="logo"><img src="icons/puzzle.png" alt="Puzzle">Puzzle<br>Meadow<span>Parrot Jigsaw</span></div><button class="coin cal" id="dailybtn"><span id="dday">27</span><small>Daily</small></button></div>
- <div style="width:100%;display:flex;justify-content:center;margin-top:12px"><button class="coin chs" id="chessbtn"><img src="icons/chess.png" alt="Chess"><small>Chess</small></button></div>
- <div class="hexw" id="hexw"><div class="sec" id="sec">Section 1 / 2</div><button class="secbtn" id="secPrev" style="left:-4px">◀</button><button class="secbtn" id="secNext" style="right:-4px">▶</button><svg id="hex" viewBox="-105 -105 210 210"></svg><div class="cnt" id="cnt">0/25</div></div>
+ <div class="mid"><button class="coin" id="blocksbtn"><img src="icons/blocks.png" alt="Blocks"><small>Blocks</small><b class="lk">🔒</b></button><div class="logo" id="logo"><img src="icons/puzzle.png" alt="Puzzle">Puzzle<br>Meadow<span>Parrot Jigsaw</span></div><button class="coin cal" id="dailybtn"><span id="dday">27</span><small>Daily</small><b class="lk">🔒</b></button></div>
+ <div style="width:100%;display:flex;justify-content:center;margin-top:12px"><button class="coin chs" id="chessbtn"><img src="icons/chess.png" alt="Chess"><small>Chess</small><b class="lk">🔒</b></button></div>
+ <div class="hexw" id="hexw"><div class="sec" id="sec">1</div><button class="secbtn" id="secPrev" style="left:-4px">◀</button><button class="secbtn" id="secNext" style="right:-4px">▶</button><svg id="hex" viewBox="-105 -105 210 210"></svg><div class="cnt" id="cnt">0/25</div></div>
  <button class="go" id="play">Level 1</button>
 </section>
 <section class="scr" id="game">
@@ -173,7 +176,7 @@ var URLS={HELP:'help.html',RATE:'market://details?id=com.anees.puzzlemeadow',PRI
 var SEC=25,S={done:0,streak:1,longest:1,av:10,snd:true,vib:true};
 try{var sv=JSON.parse(localStorage.getItem('pm')||'null');if(sv)for(var k0 in sv)S[k0]=sv[k0]}catch(e){}
 function rid(){var c='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',s='';for(var i=0;i<6;i++)s+=c.charAt(Math.floor(Math.random()*c.length));return s}
-if(!S.name)S.name='Player_'+rid();
+if(!S.name||S.name==='Guest'||/^Player_[A-Za-z0-9]{6}$/.test(S.name))S.name='Anees';
 function save(){try{localStorage.setItem('pm',JSON.stringify(S))}catch(e){}}
 /* v1.7: one-time full reset — whole game starts again from zero (marker so it runs once only). S.last is cleared too, or the load-time streak check would bump streak back up. */
 if(!S.reset17){S.done=0;S.streak=1;S.longest=1;S.last=null;S.daily=null;S.dplays=null;S.reset17=1;save()}
@@ -193,6 +196,7 @@ function notifySchedule(){try{if(typeof Android!=='undefined'&&Android.scheduleR
 function notifyCancel(){try{if(typeof Android!=='undefined'&&Android.cancelRefillNotice)Android.cancelRefillNotice()}catch(e){}}
 function refillWait(){var ms=(S.refillAt||0)+REFILL_MS-Date.now();if(ms<=0)return '';var s=Math.ceil(ms/1000);return ' — or wait '+Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m '+(s%60)+'s for a free refill'}
 poolInit();
+if(typeof S.maxDone!=='number')S.maxDone=S.done||0;
 var AV=['👤','🐸','🐦','🐧','🐑','🐘','🐱','🦊','🐻','🦥','🐥','🐮','🦜'];
 function avbg(i){return 'hsl('+(i*31)+',75%,82%)'}
 function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display='none'},1400)}
@@ -273,7 +277,7 @@ function hexRender(){var base=(viewSec-1)*SEC,need=[],doneInSec=0,h='<polygon po
   else{h+='<polygon points="'+P+'" fill="'+(dn?'#d9c9f5':'#fbe9d0')+'" stroke="#fff" stroke-width="1.5" stroke-linejoin="round" class="hx" data-lv="'+lv+'"/>';if(dn)need.push(n)}}
  var lastLv=base+SEC;if(lastLv<=S.done)doneInSec++;
  h+='<circle r="17" fill="#fff6e8" stroke="#f2dcc0" stroke-width="3" class="hx" data-lv="'+lastLv+'"/><text y="7" text-anchor="middle" font-size="18" style="pointer-events:none">⭐</text>';
- $('hex').innerHTML=h;$('sec').textContent='Section '+viewSec+' / '+TOTAL_SEC;$('cnt').textContent=doneInSec+'/'+SEC;
+ $('hex').innerHTML=h;$('sec').textContent=viewSec;$('cnt').textContent=doneInSec+'/'+SEC;
  document.querySelectorAll('#hex .hx').forEach(function(el){el.addEventListener('click',function(){if(swiped)return;var lv=+el.getAttribute('data-lv');if(isOpen(lv))start(lv)})});
  need.forEach(function(n){load(n,function(){hexRe()})})}
 /* swipe left/right on the map to change section + arrow buttons + logo dance */
@@ -285,7 +289,7 @@ function hexRender(){var base=(viewSec-1)*SEC,need=[],doneInSec=0,h='<polygon po
  $('secNext').onclick=function(){showSec(viewSec+1)};
  $('logo').addEventListener('click',function(){var l=$('logo');l.classList.remove('dance');void l.offsetWidth;l.classList.add('dance');setTimeout(function(){l.classList.remove('dance')},850)});
 })();
-function home(){var b=$('bav');b.textContent=AV[S.av];b.style.background=avbg(S.av);$('sk').textContent=S.streak;$('dday').textContent=new Date().getDate();$('play').textContent='Level '+(S.done+1);viewSec=secOf(S.done+1);hexRender();show('home')}
+function home(){var b=$('bav');b.textContent=AV[S.av];b.style.background=avbg(S.av);$('sk').textContent=S.streak;$('dday').textContent=new Date().getDate();$('play').textContent='Level '+(S.done+1);viewSec=secOf(S.done+1);hexRender();coinLocks();show('home')}
 
 /* ===== ADS BRIDGE (AdMob via window.Android) ===== */
 var rwCb=null,askCb=null;
@@ -356,7 +360,7 @@ function gTap(pos){if(over)return;
   if(to>=0&&to!=f&&order[to]!=to&&order[f]!=f){var t=order[f];order[f]=order[to];order[to]=t;statSwap(order[f]==f||order[to]==to);beep(440,.05)}draw()}
  b.addEventListener('pointerup',function(e){end(e,true)});b.addEventListener('pointercancel',function(e){end(e,false)});
 })();
-function win(){beep(880,.3);vib();speak('Level Complete!');confetti();S.done=Math.max(S.done,L);var cyc=L>=SEC*TOTAL_SEC;if(cyc)S.done=0;save();
+function win(){beep(880,.3);vib();speak('Level Complete!');confetti();S.done=Math.max(S.done,L);S.maxDone=Math.max(S.maxDone||0,L);var cyc=L>=SEC*TOTAL_SEC;if(cyc)S.done=0;save();
  showWin({rib:'Level Complete!',img:img,time:statTime(),moves:ST.moves,combo:ST.best,line:cyc?'All 50 complete — starting again from Level 1!':(ST.best>=8?'Combo Burst! Your combo outperformed '+Math.min(96,50+ST.best*4)+'% of players!':'Nice! Level complete!'),next:'Next Puzzle',onNext:function(){if(L%2==0)interstitial();if(cyc)start(1);else start(L+1)}})}
 $('wnext').onclick=function(){var f=winNext;winNext=null;$('pwin').classList.remove('on');if(f)f()};
 $('whome').onclick=function(){winNext=null;$('pwin').classList.remove('on');viewSec=secOf(S.done+1);home()};
@@ -378,14 +382,18 @@ var tmpAv=0;
 function profUI(){$('pbig').textContent=AV[tmpAv];$('pbig').style.background=avbg(tmpAv);
  $('ag').innerHTML='';AV.forEach(function(a,i){var b=document.createElement('button');b.textContent=a;b.style.background=avbg(i);if(i==tmpAv)b.className='sel';b.onclick=function(){tmpAv=i;profUI()};$('ag').appendChild(b)})}
 $('bav').onclick=function(){tmpAv=S.av;$('pname').value=S.name;profUI();openP('pprof')};
-$('pok').onclick=function(){S.av=tmpAv;S.name=$('pname').value.trim()||'Player_'+rid();save();$('pprof').classList.remove('on');home();toast('Profile saved')};
+$('pok').onclick=function(){S.av=tmpAv;S.name=$('pname').value.trim()||'Anees';save();$('pprof').classList.remove('on');home();toast('Profile saved')};
 function tgl(){$('tsnd').classList.toggle('on',S.snd);$('tvib').classList.toggle('on',S.vib)}
 $('gear').onclick=function(){tgl();openP('pset')};
 $('tsnd').onclick=function(){S.snd=!S.snd;save();tgl();beep(520,.1)};
 $('tvib').onclick=function(){S.vib=!S.vib;save();tgl();vib()};
 document.querySelectorAll('[data-u]').forEach(function(b){b.onclick=function(){var u=URLS[b.dataset.u];if(!u||u=='#')toast('Link is not set yet');else if(u.slice(-5)=='.html')location.href=u;else if(window.Android&&Android.openUrl)Android.openUrl(u);else window.open(u,'_blank')}});
 $('sk').parentNode.onclick=function(){var d=['S','M','T','W','T','F','S'],t=new Date().getDay();$('wk').innerHTML=d.map(function(x,i){return '<span class="'+(i==t?'t':'')+'">'+x+'</span>'}).join('');$('cs').textContent=S.streak;$('ls').textContent=S.longest;openP('pstreak')};
-$('blocksbtn').onclick=function(){location.href='blockblast.html'};
+/* v1.8.0: Daily/Blocks/Chess unlock at main-puzzle levels 15/25/40.
+   S.maxDone is a persistent high-water mark (never reset by the 50-cycle),
+   so an unlock never re-locks. */
+function coinLocks(){$('blocksbtn').classList.toggle('locked',(S.maxDone||0)<25);$('dailybtn').classList.toggle('locked',(S.maxDone||0)<15);$('chessbtn').classList.toggle('locked',(S.maxDone||0)<40)}
+$('blocksbtn').onclick=function(){if((S.maxDone||0)<25){toast('Complete Level 25 to unlock Block Blast');return}location.href='blockblast.html'};
 /* ===== DAILY PLAYS: 5 per game per day, 1st free, replays need a rewarded ad ===== */
 function dplays(){var t=todayStr();if(!S.dplays||S.dplays.d!==t)S.dplays={d:t,p:0,c:0,b:0};return S.dplays}
 function dLeft(k){return 5-dplays()[k]}
@@ -394,10 +402,10 @@ function dStart(k,go){var dp=dplays();
  if(dp[k]>=5){toast("Today's plays finished — come back tomorrow!");return}
  var run=function(){if(S.daily!==todayStr()){poolRefill();S.hints=Math.min(POOL_HINTS_MAX,S.hints+3);poolSetFull();if(S.hints>=POOL_HINTS_MAX&&S.peeks>=POOL_PEEKS_MAX)notifyCancel()}S.daily=todayStr();dp[k]++;save();go()};
  if(dp[k]===0)run();else reward(run)}
-$('dailybtn').onclick=function(){dChooserUI();openP('pday')};
+$('dailybtn').onclick=function(){if((S.maxDone||0)<15){toast('Complete Level 15 to unlock Daily');return}dChooserUI();openP('pday')};
 $('dp1').onclick=function(){if(dplays().p>=5){toast("Today's plays finished — come back tomorrow!");return}$('pday').classList.remove('on');dStart('p',function(){startDaily()})};
-$('dp2').onclick=function(){if(dplays().c>=5){toast("Today's plays finished — come back tomorrow!");return}$('pday').classList.remove('on');dStart('c',function(){location.href='chess3d.html'})};
-$('dp3').onclick=function(){if(dplays().b>=5){toast("Today's plays finished — come back tomorrow!");return}$('pday').classList.remove('on');dStart('b',function(){location.href='blockblast.html'})};
+$('dp2').onclick=function(){if(dplays().c>=5){toast("Today's plays finished — come back tomorrow!");return}$('pday').classList.remove('on');dStart('c',function(){try{sessionStorage.setItem('ch_daily','1')}catch(e){}location.href='chess3d.html'})};
+$('dp3').onclick=function(){if(dplays().b>=5){toast("Today's plays finished — come back tomorrow!");return}$('pday').classList.remove('on');dStart('b',function(){try{sessionStorage.setItem('bb_daily','1')}catch(e){}location.href='blockblast.html'})};
 $('dback').onclick=function(){home()};
 window.handleBack=function(){var p=document.querySelector('.pop.on');if(p){stopAskT();p.classList.remove('on');return true}if($('game').classList.contains('on')){over=true;hidePeek();home();return true}if($('daily').classList.contains('on')){home();return true}return false};
 window.onAndroidBack=function(){var ps=document.querySelectorAll('.pop.on');if(ps.length){stopAskT();ps[ps.length-1].classList.remove('on');return true}if($('game').classList.contains('on')){over=true;hidePeek();home();return true}if($('daily').classList.contains('on')){home();return true}return false};
@@ -444,7 +452,7 @@ function dWin(){beep(880,.3);vib();speak('Daily Complete!');confetti();
  S.daily=todayStr();save();
  showWin({rib:'Daily Complete!',img:D.img,time:statTime(),moves:ST.moves,combo:ST.best,line:ST.best>=8?'Combo Burst! Your combo outperformed '+Math.min(96,50+ST.best*4)+'% of players!':'Nice! Daily done!',next:'Continue',onNext:function(){toast('Daily done!');home()}})}
 
-$('chessbtn').onclick=function(){location.href='chess3d.html'};
+$('chessbtn').onclick=function(){if((S.maxDone||0)<40){toast('Complete Level 40 to unlock Chess');return}location.href='chess3d.html'};
 
 
 
@@ -479,9 +487,22 @@ function splash(){var sp=$('splash');if(!sp)return;var now=Date.now(),last=null;
  try{localStorage.setItem('pm_splash',JSON.stringify({t:now,q:i}))}catch(e){}
  try{sessionStorage.setItem('pm_splash_shown','1')}catch(e){}
  sp.style.display='flex';
+ /* v1.8.0: press-and-hold the splash (pointerdown held >200ms) pauses the
+    progress bar and the fade-out so the quote can be read; releasing resumes
+    from where it paused. A quick tap still skips immediately, as before. */
+ var spFinT=null,spRemain=1300,spPaused=false,spDownAt=0,spHoldT=null,spJustHeld=false,spUsed=0,spRunStart=Date.now();
+ function spPause(){if(sp._done||spPaused)return;spPaused=true;clearTimeout(spFinT);
+  spUsed+=Date.now()-spRunStart;spRemain=Math.max(0,1300-spUsed);
+  var f=$('spfill');f.style.transition='none';f.style.width=Math.min(100,Math.max(0,(spUsed-50)/1200*100))+'%'}
+ function spResume(){if(sp._done||!spPaused)return;spPaused=false;spRunStart=Date.now();var f=$('spfill');
+  f.style.transition='width '+spRemain+'ms linear';f.style.width='100%';
+  spFinT=setTimeout(fin,spRemain)}
+ sp.addEventListener('pointerdown',function(){if(sp._done)return;spDownAt=Date.now();clearTimeout(spHoldT);spHoldT=setTimeout(spPause,200)});
+ sp.addEventListener('pointerup',function(){if(sp._done)return;clearTimeout(spHoldT);if(spPaused){spResume();spJustHeld=true}else if(Date.now()-spDownAt<200)fin()});
+ sp.addEventListener('pointercancel',function(){if(sp._done)return;clearTimeout(spHoldT);if(spPaused){spResume();spJustHeld=true}});
+ sp.addEventListener('click',function(){if(spJustHeld){spJustHeld=false;return}fin()});
  setTimeout(function(){$('spfill').style.width='100%'},50);
- setTimeout(fin,1300);
- sp.onclick=fin}
+ spFinT=setTimeout(fin,1300)}
 
 var td=new Date().toDateString();if(S.last!==td){var y=new Date(Date.now()-864e5).toDateString();S.streak=S.last===y?S.streak+1:1;S.longest=Math.max(S.longest,S.streak);S.last=td}
 viewSec=secOf(S.done+1);

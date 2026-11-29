@@ -314,6 +314,23 @@
   function loadLives(){try{var v=JSON.parse(localStorage.getItem('bb_lives')||'null');if(v&&v.date===todayStrBB()&&typeof v.free==='number')return v}catch(e){}return{date:todayStrBB(),free:3}}
   var lives=loadLives();
   function saveLives(){try{localStorage.setItem('bb_lives',JSON.stringify(lives))}catch(e){}}
+  /* v1.8.0: Daily mode — entered from the Daily chooser (sessionStorage flag
+     'bb_daily', set by index.html and removed here on load, so a later free
+     entry via the Blocks coin is never treated as Daily). In Daily mode every
+     replay (Play Again / ad-continue / free continue / restart) consumes one
+     of the 5 Daily plays; at 5 only Home works. */
+  var dailyMode=false;
+  try{dailyMode=sessionStorage.getItem('bb_daily')==='1';sessionStorage.removeItem('bb_daily')}catch(e){}
+  function dplaysBB(){var t=todayStrBB(),pm=null;try{pm=JSON.parse(localStorage.getItem('pm')||'null')}catch(e){}
+   if(!pm||!pm.dplays||pm.dplays.d!==t)return{d:t,p:0,c:0,b:0};return pm.dplays}
+  function savePlaysBB(dp){try{var pm=JSON.parse(localStorage.getItem('pm')||'null')||{};pm.dplays={d:dp.d,p:dp.p,c:dp.c,b:dp.b};localStorage.setItem('pm',JSON.stringify(pm))}catch(e){}}
+  function dailyUse(){if(!dailyMode)return true;var dp=dplaysBB();
+   if(dp.b>=5){toastBB("Today's plays finished — come back tomorrow!");return false}
+   dp.b++;savePlaysBB(dp);return true}
+  function dailyGameOverUI(){if(!dailyMode)return;var dp=dplaysBB();
+   if(dp.b>=5){playAgainBtn.disabled=true;freeContinueBtn.disabled=true;adContinueBtn.disabled=true;
+    livesLine.textContent="Today's plays finished — come back tomorrow!"}}
+
   function refreshLivesUI(){
     if(lives.date!==todayStrBB()){lives={date:todayStrBB(),free:3};saveLives()}
     livesLine.textContent="Today's free lives: "+'❤'.repeat(lives.free)+'🤍'.repeat(3-lives.free);
@@ -513,7 +530,7 @@
       finalScoreEl.textContent = score;
       finalBestEl.textContent = bestScore;
       refreshLivesUI();
-      setTimeout(() => gameOverOverlay.classList.add('show'), 350);
+      setTimeout(() => {gameOverOverlay.classList.add('show');dailyGameOverUI()}, 350);
     }
   }
 
@@ -973,14 +990,15 @@
   });
 
   homeBtn.addEventListener('click', function(){ location.href='index.html'; });
-  restartBtn.addEventListener('click', initGame);
-  playAgainBtn.addEventListener('click', function(){ interstitial(); initGame(); });
+  restartBtn.addEventListener('click', function(){if(!dailyUse())return;initGame()});
+  playAgainBtn.addEventListener('click', function(){ if(!dailyUse())return; interstitial(); initGame(); });
   freeContinueBtn.addEventListener('click', function(){
     if(lives.free<=0)return;
+    if(!dailyUse())return;
     lives.free--;saveLives();
     revive();
   });
-  adContinueBtn.addEventListener('click', function(){ reward(revive); });
+  adContinueBtn.addEventListener('click', function(){ reward(function(){if(!dailyUse())return;revive()}); });
   window.addEventListener('resize', resize);
 
   resize();

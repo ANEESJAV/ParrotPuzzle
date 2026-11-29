@@ -162,6 +162,20 @@ const LN=['Beginner','Easy','Casual','Intermediate','Advanced','Expert','Candida
 const GL={P:'♙',N:'♘',B:'♗',R:'♖',Q:'♕',p:'♟',n:'♞',b:'♝',r:'♜',q:'♛'};
 let S=init(),hist=[],sel=null,moves=[],busy=false,over=false,anim=null,last=null,hintM=null,chkSq=-1,locked=false,mute=false,mode='ai',side='w',sideH='w',lvl=2,AC,bt;
 let st={w:0,d:0,l:0};try{st=JSON.parse(localStorage.getItem('c3d'))||st}catch(e){}
+/* v1.8.0: Daily mode — entered from the Daily chooser (sessionStorage flag
+   'ch_daily', set by index.html and removed here on load). The FIRST new-game
+   start in this page load is free (already counted at Daily entry); every later
+   start consumes one of the 5 Daily plays; at 5 no new game starts. */
+var chDaily=false,chStarted=false;
+try{chDaily=sessionStorage.getItem('ch_daily')==='1';sessionStorage.removeItem('ch_daily')}catch(e){}
+function dplaysCh(){var t=new Date(),ds=t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2),pm=null;
+ try{pm=JSON.parse(localStorage.getItem('pm')||'null')}catch(e){}
+ if(!pm||!pm.dplays||pm.dplays.d!==ds)return{d:ds,p:0,c:0,b:0};return pm.dplays}
+function savePlaysCh(dp){try{var pm=JSON.parse(localStorage.getItem('pm')||'null')||{};pm.dplays={d:dp.d,p:dp.p,c:dp.c,b:dp.b};localStorage.setItem('pm',JSON.stringify(pm))}catch(e){}}
+function dailyUseCh(){if(!chDaily)return true;var dp=dplaysCh();
+ if(dp.c>=5){$('st').textContent="Today's plays finished — come back tomorrow!";$('bub').textContent="Today's plays finished — come back tomorrow!";return false}
+ dp.c++;savePlaysCh(dp);return true}
+
 /* AI levels: depth + randomness */
 function aiMove(s,lv){const L=legal(s),w=s.turn==='w',dp=[0,0,1,1,2,2,2,3][lv-1],nz=[160,90,45,25,12,6,3,1][lv-1];
  L.sort(cap(s));let bm=L[0],bv=w?-Infinity:Infinity,a=-Infinity,b=Infinity;
@@ -236,7 +250,9 @@ function play(m){const wm=isW(S.b[m.f]),cp=S.b[m.t]||m.ep;hist.push({s:S,l:last}
  maybeAI()}
 function maybeAI(){if(over||mode!=='ai'||S.turn===sideH)return;busy=true;$('st').textContent='Thinking… 🤔';
  setTimeout(()=>{const a=aiMove(S,lvl);busy=false;if(a)play(a)},120)}
-function reset(){if(busy)return;S=init();hist=[];sel=null;last=null;hintM=null;over=false;th=(mode==='ai'&&sideH==='b')?Math.PI:0;setCam();sync();status();show();snd('start');say('start');maybeAI()}
+function reset(){if(busy)return;
+ if(chDaily){if(chStarted){if(!dailyUseCh())return}else chStarted=true}
+ S=init();hist=[];sel=null;last=null;hintM=null;over=false;th=(mode==='ai'&&sideH==='b')?Math.PI:0;setCam();sync();status();show();snd('start');say('start');maybeAI()}
 function hint(){if(busy||over||!mineTurn())return;busy=true;setTimeout(()=>{hintM=aiMove(S,7);busy=false;sel=null;show();snd('hint');say('hint')},40)}
 /* ---------- UI ---------- */
 function lvT(){$('lv').textContent=`${lvl} - ${LN[lvl-1].toUpperCase()}`}
