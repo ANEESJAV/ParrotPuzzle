@@ -10,8 +10,8 @@ android {
         applicationId "com.anees.puzzlemeadow"
         minSdk 23
         targetSdk 35
-        versionCode 11
-        versionName "1.7.2"
+        versionCode 12
+        versionName "1.8.0"
     }
 
     signingConfigs {
@@ -22,6 +22,17 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        // Release key: NEVER commit the keystore or passwords. Provide them
+        // via gradle.properties (not in the repo) or environment properties:
+        //   RELEASE_STORE_FILE, RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD
+        // The keystore file lives outside the repo; only its path is given here.
+        release {
+            storeFile file(findProperty('RELEASE_STORE_FILE') ?: System.getenv('RELEASE_STORE_FILE') ?: 'release.keystore')
+            storeType 'PKCS12'
+            storePassword findProperty('RELEASE_STORE_PASSWORD') ?: System.getenv('RELEASE_STORE_PASSWORD')
+            keyAlias findProperty('RELEASE_KEY_ALIAS') ?: System.getenv('RELEASE_KEY_ALIAS')
+            keyPassword findProperty('RELEASE_KEY_PASSWORD') ?: System.getenv('RELEASE_KEY_PASSWORD')
+        }
     }
 
     buildTypes {
@@ -29,6 +40,7 @@ android {
             signingConfig signingConfigs.debug
         }
         release {
+            signingConfig signingConfigs.release
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'

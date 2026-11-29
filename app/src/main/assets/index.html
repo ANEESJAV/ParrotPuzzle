@@ -146,7 +146,7 @@ h1{flex:1;text-align:center;font-size:24px;margin:0}
  <div class="tgs"><button class="tg on" id="tsnd"><i>🔊</i>Sound</button><button class="tg on" id="tvib"><i>📳</i>Vibration</button></div>
  <div class="lst"><button data-u="HELP"><i>?</i>Help Center</button><button data-u="RATE"><i>👍</i>Rate Us</button></div>
  <div class="lst"><button data-u="PRIVACY"><i>✓</i>Privacy Policy</button><button data-u="TERMS"><i>≡</i>Terms of Service</button><button data-u="LICENSES"><i>&lt;/&gt;</i>Open Source Licenses</button></div>
- <div class="ver">V1.0.0</div></div></div>
+ <div class="ver">V1.8.0</div></div></div>
 <div class="pop" id="pstreak"><div class="card"><div class="rib">Streak</div><button class="x">✕</button>
  <div style="font-size:60px">🔥</div><p>Current: <b id="cs">1</b> &nbsp; Longest: <b id="ls">1</b></p><div class="wk" id="wk"></div></div></div>
 <div class="pop" id="pask"><div class="card"><div class="rib">Free Ad</div><button class="x">✕</button>
@@ -168,7 +168,7 @@ var $=function(i){return document.getElementById(i)};
 /* ===== CONFIG ===== */
 var TOTAL_IMAGES=80;            // total puzzle photos (mixed set)
 var IMG_PATTERN=null;           // e.g. 'images/{n}.jpg'  (null = auto-detect: images/1.jpg, img/1.png, 1.jpg ...)
-var URLS={HELP:'#',RATE:'market://details?id=com.anees.puzzlemeadow',PRIVACY:'#',TERMS:'#',LICENSES:'#'};
+var URLS={HELP:'help.html',RATE:'market://details?id=com.anees.puzzlemeadow',PRIVACY:'privacy.html',TERMS:'terms.html',LICENSES:'licenses.html'};
 /* ===== STATE ===== */
 var SEC=25,S={done:0,streak:1,longest:1,av:10,snd:true,vib:true};
 try{var sv=JSON.parse(localStorage.getItem('pm')||'null');if(sv)for(var k0 in sv)S[k0]=sv[k0]}catch(e){}
@@ -333,7 +333,7 @@ function tgl(){$('tsnd').classList.toggle('on',S.snd);$('tvib').classList.toggle
 $('gear').onclick=function(){tgl();openP('pset')};
 $('tsnd').onclick=function(){S.snd=!S.snd;save();tgl();beep(520,.1)};
 $('tvib').onclick=function(){S.vib=!S.vib;save();tgl();vib()};
-document.querySelectorAll('[data-u]').forEach(function(b){b.onclick=function(){var u=URLS[b.dataset.u];if(!u||u=='#')toast('Link is not set yet');else if(window.Android&&Android.openUrl)Android.openUrl(u);else window.open(u,'_blank')}});
+document.querySelectorAll('[data-u]').forEach(function(b){b.onclick=function(){var u=URLS[b.dataset.u];if(!u||u=='#')toast('Link is not set yet');else if(u.slice(-5)=='.html')location.href=u;else if(window.Android&&Android.openUrl)Android.openUrl(u);else window.open(u,'_blank')}});
 $('sk').parentNode.onclick=function(){var d=['S','M','T','W','T','F','S'],t=new Date().getDay();$('wk').innerHTML=d.map(function(x,i){return '<span class="'+(i==t?'t':'')+'">'+x+'</span>'}).join('');$('cs').textContent=S.streak;$('ls').textContent=S.longest;openP('pstreak')};
 $('blocksbtn').onclick=function(){location.href='blockblast.html'};
 /* ===== DAILY PLAYS: 5 per game per day, 1st free, replays need a rewarded ad ===== */
