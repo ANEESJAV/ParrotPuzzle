@@ -275,8 +275,8 @@ function home(){var b=$('bav');b.textContent=AV[S.av];b.style.background=avbg(S.
 var rwCb=null,askCb=null;
 function reward(cb){rwCb=cb;if(window.Android&&Android.showRewardedAd)Android.showRewardedAd();else fakeAd()}
 window.onRewardEarned=function(){var f=rwCb;rwCb=null;if(f)f()};
-window.onRewardFailed=function(){rwCb=null;toast('Ad not available, try again later')};
-window.onRewardResult=function(ok,reason){if(ok){window.onRewardEarned()}else{window.onRewardFailed()}};
+window.onRewardFailed=function(r){rwCb=null;toast(r&&r.indexOf('Ad failed')===0?r:'Ad not available, try again later')};
+window.onRewardResult=function(ok,reason){if(ok){window.onRewardEarned()}else{window.onRewardFailed(reason)}};
 function fakeAd(){var n=3;$('adn').textContent=n;$('adov').classList.add('on');var t=setInterval(function(){n--;$('adn').textContent=n;if(n<=0){clearInterval(t);$('adov').classList.remove('on');window.onRewardEarned()}},1000)}
 function ask(msg,cb){$('amsg').textContent=msg;askCb=cb;openP('pask')}
 $('ayes').onclick=function(){$('pask').classList.remove('on');reward(askCb)};
@@ -398,7 +398,7 @@ $('chessbtn').onclick=function(){location.href='chess3d.html'};
 
 
 
-/* v1.7 splash: shown on app start only (not on a quick return within 10 min); a new quote every time */
+/* v1.7.2 splash: shown on EVERY load of index.html (every app open, and on return home from Chess/Block Blast); a new quote every time */
 var QUOTES=[
 'Your attitude, not your aptitude, will determine your altitude. — Zig Ziglar',
 'The only way to do great work is to love what you do. — Steve Jobs',
@@ -418,7 +418,6 @@ var QUOTES=[
 function splash(){var sp=$('splash');if(!sp)return;var now=Date.now(),last=null;
  try{last=JSON.parse(localStorage.getItem('pm_splash')||'null')}catch(e){}
  function fin(){if(sp._done)return;sp._done=true;sp.classList.add('off');setTimeout(function(){sp.style.display='none'},500)}
- if(last&&now-last.t<600000){sp.style.display='none';return}
  var i;do{i=Math.floor(Math.random()*QUOTES.length)}while(QUOTES.length>1&&last&&i===last.q);
  $('spq').textContent='\u201C'+QUOTES[i]+'\u201D';
  try{localStorage.setItem('pm_splash',JSON.stringify({t:now,q:i}))}catch(e){}

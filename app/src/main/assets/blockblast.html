@@ -306,8 +306,8 @@
   var rwCb=null;
   function reward(cb){rwCb=cb;if(window.Android&&Android.showRewardedAd)Android.showRewardedAd();else fakeAd()}
   window.onRewardEarned=function(){var f=rwCb;rwCb=null;if(f)f()};
-  window.onRewardFailed=function(){rwCb=null;toastBB('Ad not available, try again later')};
-  window.onRewardResult=function(ok,reason){if(ok){window.onRewardEarned()}else{window.onRewardFailed()}};
+  window.onRewardFailed=function(r){rwCb=null;toastBB(r&&r.indexOf('Ad failed')===0?r:'Ad not available, try again later')};
+  window.onRewardResult=function(ok,reason){if(ok){window.onRewardEarned()}else{window.onRewardFailed(reason)}};
   function fakeAd(){var n=3;adn.textContent=n;adov.classList.add('on');var t=setInterval(function(){n--;adn.textContent=n;if(n<=0){clearInterval(t);adov.classList.remove('on');window.onRewardEarned()}},1000)}
 
   function todayStrBB(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}

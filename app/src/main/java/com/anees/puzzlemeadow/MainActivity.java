@@ -130,8 +130,11 @@ public class MainActivity extends Activity {
     }
 
     private void callJsReward(boolean ok, String reason) {
+        // v1.7.2 diagnostic: the reason is embedded in a JS string literal, so strip
+        // quotes, backslashes and newlines — a raw AdMob error message could break the call.
+        String safe = reason == null ? "" : reason.replace("\\", "").replace("'", "").replace("\"", "").replace("\n", " ").replace("\r", " ");
         runOnUiThread(() -> webView.evaluateJavascript(
-                "window.onRewardResult && window.onRewardResult(" + ok + ",'" + reason + "')", null));
+                "window.onRewardResult && window.onRewardResult(" + ok + ",'" + safe + "')", null));
     }
 
     // ---------- Interstitial ----------
@@ -168,8 +171,9 @@ public class MainActivity extends Activity {
                     }
                     @Override public void onAdFailedToLoad(LoadAdError e) {
                         rewardedAd = null;
-                        // Only a real load failure reports "unavailable" to the game.
-                        if (pendingShowRewarded) { pendingShowRewarded = false; callJsReward(false, "unavailable"); }
+                        // Only a real load failure reports to the game — with the real
+                        // AdMob error (code + message) so the reason is visible on the phone.
+                        if (pendingShowRewarded) { pendingShowRewarded = false; callJsReward(false, "Ad failed to load (code " + e.getCode() + "): " + e.getMessage()); }
                     }
                 });
     }
@@ -192,7 +196,7 @@ public class MainActivity extends Activity {
             @Override public void onAdFailedToShowFullScreenContent(AdError e) {
                 rewardedAd = null;
                 loadRewarded();
-                callJsReward(false, "unavailable");
+                callJsReward(false, "Ad failed to show: " + e.getMessage());
             }
         });
         rewardedAd.show(this, item -> rewardEarned = true);
