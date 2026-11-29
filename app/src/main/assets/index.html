@@ -176,7 +176,23 @@ function rid(){var c='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz012345
 if(!S.name)S.name='Player_'+rid();
 function save(){try{localStorage.setItem('pm',JSON.stringify(S))}catch(e){}}
 /* v1.7: one-time full reset — whole game starts again from zero (marker so it runs once only). S.last is cleared too, or the load-time streak check would bump streak back up. */
-if(!S.reset17){S.done=0;S.streak=1;S.longest=1;S.last=null;S.daily=null;S.dplays=null;S.bonusHints=0;S.reset17=1;save()}
+if(!S.reset17){S.done=0;S.streak=1;S.longest=1;S.last=null;S.daily=null;S.dplays=null;S.reset17=1;save()}
+/* v1.8.0: hints/peeks are ONE shared pool across levels — max 3 hints / 2 peeks, never more.
+   No reset at level start: use them up in level 4 and level 5 starts with 0.
+   Free refill to full after 4h (clock starts on first use after full); an ad refills
+   instantly. S.refillAt marks when the current below-full period began. */
+var POOL_HINTS_MAX=3,POOL_PEEKS_MAX=2,REFILL_MS=4*60*60*1000;
+function poolInit(){if(typeof S.hints!=='number')S.hints=POOL_HINTS_MAX;if(typeof S.peeks!=='number')S.peeks=POOL_PEEKS_MAX;if(!S.refillAt)S.refillAt=Date.now();
+ if(S.bonusHints){S.hints=Math.min(POOL_HINTS_MAX,S.hints+S.bonusHints);S.bonusHints=0;save()}}
+function poolRefill(){var now=Date.now();if((S.hints<POOL_HINTS_MAX||S.peeks<POOL_PEEKS_MAX)&&now-(S.refillAt||0)>=REFILL_MS){S.hints=POOL_HINTS_MAX;S.peeks=POOL_PEEKS_MAX;S.refillAt=now;save();return true}return false}
+function poolClockStart(){if(S.hints>=POOL_HINTS_MAX&&S.peeks>=POOL_PEEKS_MAX){S.refillAt=Date.now();notifySchedule()}}
+function poolSetFull(){if(S.hints>=POOL_HINTS_MAX&&S.peeks>=POOL_PEEKS_MAX)S.refillAt=Date.now()}
+/* v1.8.0: 4h-refill notice (Java Bridge methods built by a second agent).
+   Guarded like reward(): safe when the Bridge / methods are absent. */
+function notifySchedule(){try{if(typeof Android!=='undefined'&&Android.scheduleRefillNotice)Android.scheduleRefillNotice()}catch(e){}}
+function notifyCancel(){try{if(typeof Android!=='undefined'&&Android.cancelRefillNotice)Android.cancelRefillNotice()}catch(e){}}
+function refillWait(){var ms=(S.refillAt||0)+REFILL_MS-Date.now();if(ms<=0)return '';var m=Math.ceil(ms/60000);return ' — or wait '+Math.floor(m/60)+'h '+(m%60)+'m for a free refill'}
+poolInit();
 var AV=['👤','🐸','🐦','🐧','🐑','🐘','🐱','🦊','🐻','🦥','🐥','🐮','🦜'];
 function avbg(i){return 'hsl('+(i*31)+',75%,82%)'}
 function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display='none'},1400)}
@@ -287,7 +303,7 @@ var L,N,img,order,sel,hints,peeks,over,pt;
 function gsize(l){return l<2?2:l<4?3:l<7?4:5}
 function setb(id,v){var e=$(id);e.textContent=v>0?v:'AD';e.className=v>0?'':'ad'}
 function badges(){setb('hc',hints);setb('pk',peeks)}
-function start(lv){L=lv||S.done+1;if(!isOpen(L))return;load(imgN(L),function(u){img=u;N=gsize(L);hints=3+(S.bonusHints||0);if(S.bonusHints){S.bonusHints=0;save()}peeks=2;sel=null;over=false;statReset();
+function start(lv){L=lv||S.done+1;if(!isOpen(L))return;load(imgN(L),function(u){img=u;N=gsize(L);poolRefill();hints=S.hints;peeks=S.peeks;sel=null;over=false;statReset();
  var o,ok;do{o=[];for(var i=0;i<N*N;i++)o.push(i);for(i=o.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=o[i];o[i]=o[j];o[j]=t}ok=o.every(function(v,i){return v!=i})}while(!ok);order=o;
  $('lv').textContent='Level '+L;badges();hidePeek();$('board').classList.remove('done');document.querySelectorAll('#stars span').forEach(function(s){s.classList.remove('on')});draw();show('game')})}
 function draw(){var b=$('board');[].slice.call(b.querySelectorAll('.t')).forEach(function(e){e.remove()});b.style.gridTemplateColumns='repeat('+N+',1fr)';
@@ -311,14 +327,14 @@ function win(){beep(880,.3);vib();speak('Level Complete!');confetti();S.done=Mat
 $('wnext').onclick=function(){var f=winNext;winNext=null;$('pwin').classList.remove('on');if(f)f()};
 $('whome').onclick=function(){winNext=null;$('pwin').classList.remove('on');viewSec=secOf(S.done+1);home()};
 $('hint').onclick=function(){if(over)return;
- if(hints<1)return ask('No hints left! Watch an ad to get 3 more hints 💡',function(){hints+=3;badges();toast('+3 Hints!')});
+ if(hints<1)return ask('No hints left! Watch an ad to get 3 more hints 💡'+refillWait(),function(){hints=Math.min(POOL_HINTS_MAX,hints+3);S.hints=hints;poolSetFull();if(hints>=POOL_HINTS_MAX)notifyCancel();save();badges();toast('+3 Hints!')});
  var p=-1;for(var i=0;i<order.length;i++)if(order[i]!=i){p=i;break}if(p<0)return;
- hints--;badges();var bl=$('bulb');bl.classList.remove('go');void bl.offsetWidth;bl.classList.add('go');
+ poolClockStart();hints--;S.hints=hints;save();badges();var bl=$('bulb');bl.classList.remove('go');void bl.offsetWidth;bl.classList.add('go');
  setTimeout(function(){var j=order.indexOf(p),t=order[p];order[p]=order[j];order[j]=t;statSwap(true);sel=null;draw()},500)};
 function hidePeek(){clearTimeout(pt);$('pv').classList.remove('on')}
 $('peek').onclick=function(){if(over)return;
- if(peeks<1)return ask('No peeks left! Watch an ad to see the full picture 2 more times 👁',function(){peeks+=2;badges();toast('+2 Peeks!')});
- peeks--;badges();var p=$('pv');p.style.backgroundImage='url("'+img+'")';p.classList.add('on');clearTimeout(pt);pt=setTimeout(hidePeek,3500)};
+ if(peeks<1)return ask('No peeks left! Watch an ad to see the full picture 2 more times 👁'+refillWait(),function(){peeks=Math.min(POOL_PEEKS_MAX,peeks+2);S.peeks=peeks;poolSetFull();if(peeks>=POOL_PEEKS_MAX)notifyCancel();save();badges();toast('+2 Peeks!')});
+ poolClockStart();peeks--;S.peeks=peeks;save();badges();var p=$('pv');p.style.backgroundImage='url("'+img+'")';p.classList.add('on');clearTimeout(pt);pt=setTimeout(hidePeek,3500)};
 $('pv').onclick=hidePeek;
 $('back').onclick=function(){over=true;hidePeek();home()};
 $('play').onclick=function(){start()};
@@ -342,7 +358,7 @@ function dLeft(k){return 5-dplays()[k]}
 function dChooserUI(){var dp=dplays();$('dp1').innerHTML='<i>🧩</i>Daily Puzzle — '+dLeft('p')+' left';$('dp2').innerHTML='<i>♞</i>Chess — '+dLeft('c')+' left';$('dp3').innerHTML='<i>🧱</i>Block Blast — '+dLeft('b')+' left'}
 function dStart(k,go){var dp=dplays();
  if(dp[k]>=5){toast("Today's plays finished — come back tomorrow!");return}
- var run=function(){if(S.daily!==todayStr())S.bonusHints=3;S.daily=todayStr();dp[k]++;save();go()};
+ var run=function(){if(S.daily!==todayStr()){poolRefill();S.hints=Math.min(POOL_HINTS_MAX,S.hints+3);poolSetFull();if(S.hints>=POOL_HINTS_MAX)notifyCancel()}S.daily=todayStr();dp[k]++;save();go()};
  if(dp[k]===0)run();else reward(run)}
 $('dailybtn').onclick=function(){dChooserUI();openP('pday')};
 $('dp1').onclick=function(){if(dplays().p>=5){toast("Today's plays finished — come back tomorrow!");return}$('pday').classList.remove('on');dStart('p',function(){startDaily()})};
@@ -398,7 +414,8 @@ $('chessbtn').onclick=function(){location.href='chess3d.html'};
 
 
 
-/* v1.7.2 splash: shown on EVERY load of index.html (every app open, and on return home from Chess/Block Blast); a new quote every time */
+/* splash: shown on a fresh app open (cold start) with a new quote every time;
+   skipped when returning home from Chess/Block Blast in the same session (v1.8.0) */
 var QUOTES=[
 'Your attitude, not your aptitude, will determine your altitude. — Zig Ziglar',
 'The only way to do great work is to love what you do. — Steve Jobs',
@@ -416,11 +433,17 @@ var QUOTES=[
 'Hard work beats talent when talent doesn\u2019t work hard. — Tim Notke',
 'The harder you work for something, the greater you\u2019ll feel when you achieve it.'];
 function splash(){var sp=$('splash');if(!sp)return;var now=Date.now(),last=null;
+ /* v1.8.0: splash only on a fresh app open. Returning home from Chess/Block Blast
+    reloads index.html in the SAME WebView, so a sessionStorage flag set on first
+    show skips it; a new WebView (fresh start) has empty sessionStorage and the
+    splash shows again. Quote rotation via localStorage 'pm_splash' unchanged. */
+ try{if(sessionStorage.getItem('pm_splash_shown')){sp.style.display='none';return}}catch(e){}
  try{last=JSON.parse(localStorage.getItem('pm_splash')||'null')}catch(e){}
  function fin(){if(sp._done)return;sp._done=true;sp.classList.add('off');setTimeout(function(){sp.style.display='none'},500)}
  var i;do{i=Math.floor(Math.random()*QUOTES.length)}while(QUOTES.length>1&&last&&i===last.q);
  $('spq').textContent='\u201C'+QUOTES[i]+'\u201D';
  try{localStorage.setItem('pm_splash',JSON.stringify({t:now,q:i}))}catch(e){}
+ try{sessionStorage.setItem('pm_splash_shown','1')}catch(e){}
  sp.style.display='flex';
  setTimeout(function(){$('spfill').style.width='100%'},50);
  setTimeout(fin,1300);
@@ -428,5 +451,5 @@ function splash(){var sp=$('splash');if(!sp)return;var now=Date.now(),last=null;
 
 var td=new Date().toDateString();if(S.last!==td){var y=new Date(Date.now()-864e5).toDateString();S.streak=S.last===y?S.streak+1:1;S.longest=Math.max(S.longest,S.streak);S.last=td}
 viewSec=secOf(S.done+1);
-save();home();splash();
+poolRefill();save();home();splash();
 </script></body></html>
