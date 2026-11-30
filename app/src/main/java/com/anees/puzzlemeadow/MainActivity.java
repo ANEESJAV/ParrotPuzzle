@@ -43,10 +43,10 @@ import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
 
 public class MainActivity extends Activity {
 
-    // ===== TEST AD UNIT IDs (Google official). REPLACE with your real IDs before release =====
-    private static final String BANNER_ID       = "ca-app-pub-3940256099942544/9214589741";
-    private static final String INTERSTITIAL_ID = "ca-app-pub-3940256099942544/1033173712";
-    private static final String REWARDED_ID     = "ca-app-pub-3940256099942544/5224354917";
+    // AdMob ad unit IDs (real, from the user's AdMob account)
+    private static final String BANNER_ID       = "ca-app-pub-4167860509730809/1871647453";
+    private static final String INTERSTITIAL_ID = "ca-app-pub-4167860509730809/8245484112";
+    private static final String REWARDED_ID     = "ca-app-pub-4167860509730809/9686558296";
 
     private WebView webView;
     private AdView adView;
