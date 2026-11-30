@@ -413,7 +413,7 @@ window.onAndroidBack=function(){var ps=document.querySelectorAll('.pop.on');if(p
 /* ===== DAILY (luxury car puzzle) ===== */
 var D={n:4,img:null,order:[],sel:-1,over:false,hints:3};
 function dayOfYear(){var d=new Date(),s=new Date(d.getFullYear(),0,0);return Math.floor((d-s)/864e5)}
-function loadCar(cb){var n=(dayOfYear()%5)+1,u='daily/car0'+n+'.jpg';var im=new Image();im.onload=function(){cb(u)};im.onerror=function(){cb(scene(n))};im.src=u}
+function loadCar(cb){var n=1+Math.floor(Math.random()*15);if(S.dcar){while(n===S.dcar)n=1+Math.floor(Math.random()*15)}S.dcar=n;save();var u='daily/car'+(n<10?'0':'')+n+'.jpg';var im=new Image();im.onload=function(){cb(u)};im.onerror=function(){cb(scene(n))};im.src=u}
 function startDaily(){loadCar(function(u){D.img=u;D.n=4;D.sel=-1;D.over=false;D.hints=3;statReset();
  var o=[];for(var i=0;i<16;i++)o.push(i);for(i=15;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=o[i];o[i]=o[j];o[j]=t}D.order=o;
  $('ddate').textContent='Today: '+todayStr();setb('dhc',D.hints);
